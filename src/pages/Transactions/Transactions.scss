@@ -1,0 +1,131 @@
+// Reuse the full table/modal/toolbar system from the Users page
+@import '../Users/Users.scss';
+
+/* ==========================================================================
+   TRANSACTIONS — additions on top of the shared management styles
+   ========================================================================== */
+
+.txn-id {
+  color: #8a8fb0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.txn-date {
+  color: $text;
+  font-size: 13px;
+}
+
+.amount-cell {
+  font-weight: 600;
+
+  &--negative {
+    color: #ef4444;
+  }
+}
+
+.type-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &--booking {
+    background: rgba(123, 77, 255, 0.12);
+    color: #7b4dff;
+  }
+
+  &--recharge {
+    background: rgba(6, 182, 212, 0.12);
+    color: #0891b2;
+  }
+
+  &--refund {
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+  }
+}
+
+/* Extra status colours used by transactions */
+.status-pill {
+  &--success {
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+  }
+
+  &--pending {
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+  }
+
+  &--failed {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+  }
+
+  &--refunded {
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+  }
+}
+
+/* Modal hero for a transaction (icon + big amount) */
+.txn-hero-icon {
+  width: 74px;
+  height: 74px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #6d4bff, #9756ff);
+  color: #fff;
+  box-shadow: 0 14px 32px rgba(122, 92, 255, 0.35);
+
+  svg {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.txn-amount--negative {
+  color: #ef4444;
+}
+
+/* GST breakup box */
+.amount-box {
+  margin-top: 16px;
+  border: 1px solid #f3f0fd;
+  background: #faf8ff;
+  border-radius: 14px;
+  padding: 14px 16px;
+
+  &__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 0;
+    font-size: 13.5px;
+    color: $text;
+
+    span:last-child {
+      font-weight: 500;
+      color: $dark;
+    }
+
+    &--total {
+      border-top: 1px dashed #e2dcf8;
+      margin-top: 6px;
+      padding-top: 12px;
+      font-weight: 600;
+      color: $dark;
+
+      span:last-child {
+        font-size: 16px;
+        font-weight: 700;
+        color: $primary;
+      }
+    }
+  }
+}

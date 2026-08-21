@@ -1,0 +1,342 @@
+// Reuse the panel/chip/button system from the Users page
+@import '../Users/Users.scss';
+
+/* ==========================================================================
+   CMS MANAGEMENT — additions on top of the shared management styles
+   ========================================================================== */
+
+.cms-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* Document tabs */
+.cms-tabs {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cms-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border-radius: 14px;
+  border: 1px solid #eee9fd;
+  background: #fff;
+  color: $text;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s ease;
+
+  svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  &:hover {
+    border-color: $primary;
+    color: $primary;
+  }
+
+  &--active {
+    background: linear-gradient(to right, #6d4bff, #9756ff);
+    border-color: transparent;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 10px 24px rgba(122, 92, 255, 0.35);
+
+    &:hover {
+      color: #fff;
+    }
+  }
+
+  @media (max-width: 480px) {
+    flex: 1;
+    justify-content: center;
+    padding: 11px 12px;
+    font-size: 13px;
+  }
+}
+
+/* Panel head */
+.cms-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f3f0fd;
+  margin-bottom: 20px;
+
+  &__left {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+
+    h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 21px;
+      color: $dark;
+    }
+  }
+
+  &__blurb {
+    font-size: 13px;
+    color: #8a8fb0;
+    margin-top: 2px;
+  }
+
+  &__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: rgba(123, 77, 255, 0.12);
+    color: $primary;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+  }
+}
+
+.cms-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+
+  > span:first-child {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    color: #8a8fb0;
+
+    svg {
+      color: #a5aac6;
+    }
+  }
+}
+
+.dirty-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(245, 158, 11, 0.14);
+  color: #d97706;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.count-chip.count-chip--over {
+  background: rgba(239, 68, 68, 0.12);
+  color: #dc2626;
+}
+
+/* Edit / save actions */
+.cms-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+
+  @media (max-width: 576px) {
+    width: 100%;
+
+    button {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+}
+
+.cms-edit-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(to right, #6d4bff, #9756ff);
+  color: #fff;
+  font-family: 'Poppins', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 28px rgba(122, 92, 255, 0.3);
+  transition: all 0.25s ease;
+
+  &:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 16px 34px rgba(122, 92, 255, 0.4);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  @media (max-width: 576px) {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* Read-only preview */
+.cms-preview {
+  padding: 4px 6px 0;
+  animation: cardIn 0.35s ease-out;
+}
+
+/* ==========================================================================
+   SHIMMER / SKELETON LOADER
+   ========================================================================== */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba($primary, 0.05) 25%,
+    rgba($primary, 0.15) 50%,
+    rgba($primary, 0.05) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmerAnim 1.6s infinite linear;
+}
+
+@keyframes shimmerAnim {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.cms-skeleton {
+  animation: cardIn 0.35s ease-out;
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #f3f0fd;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  &__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    flex-shrink: 0;
+  }
+
+  &__title-group {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  &__title {
+    width: 140px;
+    height: 22px;
+    border-radius: 6px;
+  }
+
+  &__blurb {
+    width: 280px;
+    height: 14px;
+    border-radius: 4px;
+
+    @media (max-width: 480px) {
+      width: 80%;
+    }
+  }
+
+  &__meta {
+    width: 220px;
+    height: 12px;
+    border-radius: 4px;
+    margin-top: 4px;
+  }
+
+  &__action {
+    width: 110px;
+    height: 46px;
+    border-radius: 12px;
+
+    @media (max-width: 576px) {
+      width: 100%;
+    }
+  }
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  &__heading {
+    width: 160px;
+    height: 18px;
+    border-radius: 6px;
+    margin-top: 10px;
+    margin-bottom: 6px;
+  }
+
+  &__line {
+    height: 14px;
+    border-radius: 4px;
+  }
+
+  &__quote {
+    border-left: 3px solid rgba($primary, 0.2);
+    padding: 10px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    background: rgba($primary, 0.02);
+    border-radius: 0 12px 12px 0;
+    margin-bottom: 8px;
+  }
+
+  &__list-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-left: 8px;
+  }
+
+  &__bullet {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+}
+
+/* Spinner for button actions */
+.spinner {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

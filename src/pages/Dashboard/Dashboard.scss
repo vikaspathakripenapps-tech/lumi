@@ -1,0 +1,443 @@
+$primary: #7b4dff;
+$dark: #2a285c;
+$text: #606785;
+
+.dashboard-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+
+  @media (max-width: 768px) {
+    gap: 18px;
+  }
+}
+
+/* ==========================================================================
+   GREETING
+   ========================================================================== */
+.dash-header {
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: $dark;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    @media (max-width: 768px) {
+      font-size: 23px;
+    }
+  }
+
+  p {
+    color: $text;
+    font-size: 14px;
+    margin-top: 4px;
+
+    @media (max-width: 768px) {
+      font-size: 13px;
+    }
+  }
+}
+
+/* ==========================================================================
+   STAT CARDS
+   ========================================================================== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+  gap: 18px;
+
+  @media (max-width: 768px) {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    @for $i from 1 through 8 {
+      &:nth-child(#{$i}) {
+        animation-delay: #{$i * 0.05}s;
+      }
+    }
+  }
+}
+
+.stat-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: 0 10px 34px rgba(84, 62, 170, 0.05);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: cardIn 0.5s ease-out both;
+
+  &:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 18px 44px rgba(84, 62, 170, 0.1);
+  }
+
+  @media (max-width: 768px) {
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  &__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  &__icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    @media (max-width: 768px) {
+      width: 40px;
+      height: 40px;
+
+      svg {
+        width: 19px;
+        height: 19px;
+      }
+    }
+
+    &--purple { background: rgba(123, 77, 255, 0.12); color: #7b4dff; }
+    &--green { background: rgba(34, 197, 94, 0.12); color: #22c55e; }
+    &--amber { background: rgba(245, 158, 11, 0.12); color: #f59e0b; }
+    &--teal { background: rgba(6, 182, 212, 0.12); color: #06b6d4; }
+    &--orange { background: rgba(249, 115, 22, 0.12); color: #f97316; }
+    &--red { background: rgba(239, 68, 68, 0.12); color: #ef4444; }
+  }
+
+  &__value {
+    font-size: 26px;
+    font-weight: 700;
+    color: $dark;
+    line-height: 1;
+
+    @media (max-width: 768px) {
+      font-size: 20px;
+    }
+  }
+
+  &__label {
+    font-size: 13px;
+    color: #8a8fb0;
+    margin-top: 6px;
+
+    @media (max-width: 768px) {
+      font-size: 12px;
+    }
+  }
+
+  &--highlight {
+    background: linear-gradient(135deg, #6d4bff, #9756ff);
+    box-shadow: 0 18px 44px rgba(122, 92, 255, 0.35);
+
+    .stat-card__icon {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+
+    .stat-card__value {
+      color: #fff;
+    }
+
+    .stat-card__label {
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .trend-chip {
+      background: rgba(255, 255, 255, 0.18);
+      color: #fff;
+    }
+  }
+}
+
+.trend-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+
+  svg {
+    width: 13px;
+    height: 13px;
+  }
+
+  &--up {
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+  }
+
+  &--down {
+    background: rgba(239, 68, 68, 0.12);
+    color: #ef4444;
+  }
+}
+
+/* ==========================================================================
+   PANELS (chart + table)
+   ========================================================================== */
+.panel {
+  background: #fff;
+  border-radius: 22px;
+  padding: 24px;
+  box-shadow: 0 10px 34px rgba(84, 62, 170, 0.05);
+  animation: cardIn 0.5s ease-out both;
+
+  @media (max-width: 768px) {
+    padding: 18px 14px;
+    border-radius: 18px;
+  }
+
+  &__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+
+  &__title {
+    font-family: 'Playfair Display', serif;
+    font-size: 21px;
+    font-weight: 700;
+    color: $dark;
+  }
+
+  &__subtitle {
+    font-size: 13px;
+    color: #8a8fb0;
+    margin-top: 3px;
+  }
+}
+
+.revenue-total {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+  flex-wrap: wrap;
+
+  &__value {
+    font-size: 28px;
+    font-weight: 700;
+    color: $dark;
+
+    @media (max-width: 768px) {
+      font-size: 22px;
+    }
+  }
+}
+
+.filter-pills {
+  display: inline-flex;
+  gap: 4px;
+  background: #f5f0ff;
+  border-radius: 12px;
+  padding: 4px;
+}
+
+.filter-pill {
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 9px;
+  font-family: 'Poppins', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: $text;
+  transition: all 0.25s ease;
+
+  @media (max-width: 480px) {
+    padding: 7px 11px;
+    font-size: 12px;
+  }
+
+  &:hover {
+    color: $primary;
+  }
+
+  &--active {
+    background: #fff;
+    color: $primary;
+    font-weight: 600;
+    box-shadow: 0 6px 16px rgba(122, 92, 255, 0.18);
+  }
+}
+
+.chart-wrap {
+  position: relative;
+  height: 330px;
+  width: 100%;
+
+  @media (max-width: 768px) {
+    height: 260px;
+  }
+}
+
+/* ==========================================================================
+   UPCOMING BOOKINGS TABLE
+   ========================================================================== */
+.view-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: $primary;
+  font-size: 13.5px;
+  font-weight: 600;
+  padding: 8px 6px;
+  border-radius: 8px;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.bookings-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 840px;
+
+  th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #a5aac6;
+    border-bottom: 1px solid #f0edfb;
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 14px;
+    font-size: 13.5px;
+    color: $dark;
+    border-bottom: 1px solid #f6f4fd;
+    white-space: nowrap;
+  }
+
+  tbody tr {
+    transition: background 0.2s ease;
+
+    &:hover {
+      background: #faf8ff;
+    }
+
+    &:last-child td {
+      border-bottom: none;
+    }
+  }
+}
+
+.booking-id {
+  color: #8a8fb0;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.customer-cell {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  strong {
+    font-weight: 600;
+    color: $dark;
+    font-size: 13.5px;
+  }
+}
+
+.customer-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  flex-shrink: 0;
+
+  &--0 { background: linear-gradient(135deg, #6d4bff, #9756ff); }
+  &--1 { background: linear-gradient(135deg, #f59e0b, #f97316); }
+  &--2 { background: linear-gradient(135deg, #06b6d4, #3b82f6); }
+  &--3 { background: linear-gradient(135deg, #22c55e, #10b981); }
+  &--4 { background: linear-gradient(135deg, #ec4899, #f43f5e); }
+}
+
+.amount-cell {
+  font-weight: 600;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &--confirmed {
+    background: rgba(34, 197, 94, 0.12);
+    color: #16a34a;
+  }
+
+  &--pending {
+    background: rgba(245, 158, 11, 0.14);
+    color: #d97706;
+  }
+
+  &--rescheduled {
+    background: rgba(59, 130, 246, 0.12);
+    color: #2563eb;
+  }
+}
+
+@keyframes cardIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

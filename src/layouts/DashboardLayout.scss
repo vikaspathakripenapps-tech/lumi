@@ -1,0 +1,26 @@
+.dashboard-layout {
+  min-height: 100vh;
+  background: #f8f6ff;
+}
+
+.dashboard-main {
+  margin-left: 264px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  @media (max-width: 1024px) {
+    margin-left: 0;
+  }
+}
+
+.dashboard-content {
+  flex: 1;
+  padding: 26px 28px 40px;
+  min-width: 0;
+
+  @media (max-width: 768px) {
+    padding: 18px 16px 32px;
+  }
+}

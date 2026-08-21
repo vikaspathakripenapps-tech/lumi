@@ -15,6 +15,7 @@ export default defineConfig({
       '@/layouts': path.resolve(__dirname, './src/layouts'),
       '@/pages': path.resolve(__dirname, './src/pages'),
       '@/redux': path.resolve(__dirname, './src/redux'),
+      '@/routes': path.resolve(__dirname, './src/routes'),
       '@/services': path.resolve(__dirname, './src/services'),
       '@/styles': path.resolve(__dirname, './src/styles'),
       '@/types': path.resolve(__dirname, './src/types'),
