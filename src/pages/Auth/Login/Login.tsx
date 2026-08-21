@@ -127,7 +127,7 @@ const Login: React.FC = () => {
             <div className="logo">
               <Sparkles className="logo__icon" aria-hidden="true" />
               <div className="logo__text-wrapper">
-                <span className="logo__title">AstroAdmin</span>
+                <span className="logo__title">Lumanerix</span>
                 <span className="logo__subtitle">Admin Panel</span>
               </div>
             </div>
@@ -268,7 +268,7 @@ const Login: React.FC = () => {
             </form>
 
             <div className="card-footer">
-              &copy; 2025 AstroAdmin. All rights reserved. <Sparkles size={12} color="#7b4dff" />
+              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color="#7b4dff" />
             </div>
           </Card>
         </div>

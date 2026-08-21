@@ -76,9 +76,8 @@ const StepIndicator = React.memo(({ current }: { current: number }) => (
     {STEPS.map((label, index) => (
       <div className="step-indicator__item" key={label} role="listitem" aria-current={current === index}>
         <div
-          className={`step-indicator__dot ${
-            current === index ? 'step-indicator__dot--active' : current > index ? 'step-indicator__dot--done' : ''
-          }`}
+          className={`step-indicator__dot ${current === index ? 'step-indicator__dot--active' : current > index ? 'step-indicator__dot--done' : ''
+            }`}
           title={label}
         >
           {current > index ? <Check aria-hidden="true" /> : index + 1}
@@ -297,7 +296,7 @@ const ForgotPassword: React.FC = () => {
             <div className="logo">
               <Sparkles className="logo__icon" aria-hidden="true" />
               <div className="logo__text-wrapper">
-                <span className="logo__title">AstroAdmin</span>
+                <span className="logo__title">Lumanerix</span>
                 <span className="logo__subtitle">Admin Panel</span>
               </div>
             </div>
@@ -574,7 +573,7 @@ const ForgotPassword: React.FC = () => {
             )}
 
             <div className="card-footer">
-              &copy; 2025 AstroAdmin. All rights reserved. <Sparkles size={12} color="#7b4dff" />
+              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color="#7b4dff" />
             </div>
           </div>
         </div>

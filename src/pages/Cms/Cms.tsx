@@ -17,9 +17,9 @@ interface CmsDoc {
 
 const TERMS_HTML = `
 <h2>1. Acceptance of Terms</h2>
-<p>By downloading, accessing or using the AstroAdmin application ("the App"), you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, please do not use our services.</p>
+<p>By downloading, accessing or using the Lumanerix application ("the App"), you agree to be bound by these Terms &amp; Conditions. If you do not agree with any part of these terms, please do not use our services.</p>
 <h2>2. Our Services</h2>
-<p>AstroAdmin provides astrology-based consultations including Kundali readings, tarot sessions, horoscope matching, palmistry, numerology and Vastu guidance through verified astrologers.</p>
+<p>Lumanerix provides astrology-based consultations including Kundali readings, tarot sessions, horoscope matching, palmistry, numerology and Vastu guidance through verified astrologers.</p>
 <blockquote>Astrological guidance offered on the platform is for informational purposes only and should not replace professional medical, legal or financial advice.</blockquote>
 <h2>3. Bookings &amp; Payments</h2>
 <p>All bookings are confirmed only after successful payment. Prices are listed in INR and include applicable taxes unless stated otherwise. Wallet credits, once purchased, are non-transferable.</p>
@@ -36,7 +36,7 @@ const TERMS_HTML = `
 <li>Do not misuse, copy or redistribute content from the App.</li>
 </ul>
 <h2>6. Limitation of Liability</h2>
-<p>AstroAdmin shall not be liable for any indirect, incidental or consequential damages arising from the use of our services or decisions taken based on consultations.</p>
+<p>Lumanerix shall not be liable for any indirect, incidental or consequential damages arising from the use of our services or decisions taken based on consultations.</p>
 <h2>7. Contact Us</h2>
 <p>For questions about these terms, write to us at <a href="mailto:support@astroadmin.com">support@astroadmin.com</a>.</p>
 `.trim();

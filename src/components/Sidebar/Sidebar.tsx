@@ -49,7 +49,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
           <div className="sidebar__logo">
             <Sparkles className="sidebar__logo-icon" aria-hidden="true" />
             <div>
-              <span className="sidebar__logo-title">AstroAdmin</span>
+              <span className="sidebar__logo-title">Lumanerix</span>
               <span className="sidebar__logo-subtitle">Admin Panel</span>
             </div>
           </div>
@@ -77,7 +77,7 @@ const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
             <LogOut aria-hidden="true" />
             <span>Logout</span>
           </button>
-          <p className="sidebar__copyright">&copy; 2025 AstroAdmin</p>
+          <p className="sidebar__copyright">&copy; 2025 Lumanerix</p>
         </div>
       </aside>
     </>
