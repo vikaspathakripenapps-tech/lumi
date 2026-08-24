@@ -1,16 +1,21 @@
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
+
 .dashboard-layout {
-  min-height: 100vh;
-  background: #f8f6ff;
+  // dvh (not vh) so the layout matches the visible area on mobile browsers
+  // whose address bar collapses on scroll.
+  min-height: 100dvh;
+  background: $page-bg;
 }
 
 .dashboard-main {
   margin-left: 264px;
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
   min-width: 0;
 
-  @media (max-width: 1024px) {
+  @include below($bp-lg) {
     margin-left: 0;
   }
 }
@@ -20,7 +25,15 @@
   padding: 26px 28px 40px;
   min-width: 0;
 
-  @media (max-width: 768px) {
+  @include below($bp-lg) {
+    padding: 22px 20px 36px;
+  }
+
+  @include below($bp-md) {
     padding: 18px 16px 32px;
+  }
+
+  @include below($bp-xs) {
+    padding: 14px 12px 28px;
   }
 }

@@ -1,5 +1,6 @@
-// Reuse the full table/modal/toolbar system from the Users page
-@import '../Users/Users.scss';
+// The table/modal/toolbar system is global (styles/components/_management.scss)
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
 
 /* ==========================================================================
    TRANSACTIONS — additions on top of the shared management styles
@@ -48,28 +49,8 @@
   }
 }
 
-/* Extra status colours used by transactions */
-.status-pill {
-  &--success {
-    background: rgba(34, 197, 94, 0.12);
-    color: #16a34a;
-  }
-
-  &--pending {
-    background: rgba(245, 158, 11, 0.14);
-    color: #d97706;
-  }
-
-  &--failed {
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
-  }
-
-  &--refunded {
-    background: rgba(59, 130, 246, 0.12);
-    color: #2563eb;
-  }
-}
+/* Status colours (success / pending / failed / refunded) come from the shared
+   .status-pill in styles/components/_management.scss */
 
 /* Modal hero for a transaction (icon + big amount) */
 .txn-hero-icon {

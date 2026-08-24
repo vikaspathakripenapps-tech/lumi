@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { toast } from 'react-toastify';
 import {
@@ -15,6 +15,7 @@ import {
   Trash2,
   AlertTriangle,
 } from 'lucide-react';
+import { useModal } from '@/hooks/useModal';
 import './Notifications.scss';
 
 /* ==========================================================================
@@ -144,21 +145,8 @@ const Notifications: React.FC = () => {
     [notifications]
   );
 
-  // Escape closes the confirm modal; lock body scroll while it is open
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setNotifToDelete(null);
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = notifToDelete ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [notifToDelete]);
+  // Escape, body-scroll lock and focus trapping for the confirm dialog
+  const confirmRef = useModal(Boolean(notifToDelete), () => setNotifToDelete(null));
 
   const switchMode = (next: 'now' | 'schedule') => {
     setMode(next);
@@ -505,6 +493,7 @@ const Notifications: React.FC = () => {
         <div className="modal-overlay" onClick={() => setNotifToDelete(null)}>
           <div
             className="confirm-modal"
+            ref={confirmRef}
             role="alertdialog"
             aria-modal="true"
             aria-label="Confirm delete"

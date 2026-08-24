@@ -1,13 +1,16 @@
-$primary: #7b4dff;
-$dark: #2a285c;
-$text: #606785;
+// Panels, filter pills, status pills, table-wrap and the cardIn keyframes are
+// global (styles/components/_management.scss) — only dashboard-specific
+// styling lives here.
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
+@import '@/styles/core/_mixins.scss';
 
 .dashboard-page {
   display: flex;
   flex-direction: column;
   gap: 24px;
 
-  @media (max-width: 768px) {
+  @include below($bp-md) {
     gap: 18px;
   }
 }
@@ -17,16 +20,22 @@ $text: #606785;
    ========================================================================== */
 .dash-header {
   h1 {
-    font-family: 'Playfair Display', serif;
+    font-family: $font-display;
     font-size: 30px;
     font-weight: 700;
     color: $dark;
     display: flex;
     align-items: center;
     gap: 10px;
+    flex-wrap: wrap;
 
-    @media (max-width: 768px) {
+    @include below($bp-md) {
       font-size: 23px;
+    }
+
+    @include below($bp-xs) {
+      font-size: 20px;
+      gap: 6px;
     }
   }
 
@@ -35,7 +44,7 @@ $text: #606785;
     font-size: 14px;
     margin-top: 4px;
 
-    @media (max-width: 768px) {
+    @include below($bp-md) {
       font-size: 13px;
     }
   }
@@ -49,9 +58,14 @@ $text: #606785;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   gap: 18px;
 
-  @media (max-width: 768px) {
-    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  @include below($bp-md) {
+    grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
     gap: 12px;
+  }
+
+  /* Below ~360px two columns leave no room for the value, so go single-file */
+  @media (max-width: 359px) {
+    grid-template-columns: 1fr;
   }
 
   .stat-card {
@@ -64,24 +78,26 @@ $text: #606785;
 }
 
 .stat-card {
-  background: #fff;
+  background: $surface;
   border-radius: 20px;
   padding: 20px;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  box-shadow: 0 10px 34px rgba(84, 62, 170, 0.05);
+  min-width: 0;
+  box-shadow: $shadow-card;
   transition: transform 0.25s ease, box-shadow 0.25s ease;
   animation: cardIn 0.5s ease-out both;
 
   &:hover {
     transform: translateY(-3px);
-    box-shadow: 0 18px 44px rgba(84, 62, 170, 0.1);
+    box-shadow: $shadow-card-hover;
   }
 
-  @media (max-width: 768px) {
+  @include below($bp-md) {
     padding: 16px;
     border-radius: 16px;
+    gap: 10px;
   }
 
   &__top {
@@ -105,13 +121,14 @@ $text: #606785;
       height: 22px;
     }
 
-    @media (max-width: 768px) {
-      width: 40px;
-      height: 40px;
+    @include below($bp-md) {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
 
       svg {
-        width: 19px;
-        height: 19px;
+        width: 18px;
+        height: 18px;
       }
     }
 
@@ -128,19 +145,20 @@ $text: #606785;
     font-weight: 700;
     color: $dark;
     line-height: 1;
+    overflow-wrap: anywhere;
 
-    @media (max-width: 768px) {
-      font-size: 20px;
+    @include below($bp-md) {
+      font-size: 19px;
     }
   }
 
   &__label {
     font-size: 13px;
-    color: #8a8fb0;
+    color: $muted;
     margin-top: 6px;
 
-    @media (max-width: 768px) {
-      font-size: 12px;
+    @include below($bp-md) {
+      font-size: 11.5px;
     }
   }
 
@@ -183,55 +201,25 @@ $text: #606785;
     height: 13px;
   }
 
+  @include below($bp-md) {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+
   &--up {
-    background: rgba(34, 197, 94, 0.12);
-    color: #16a34a;
+    background: $success-bg;
+    color: $success;
   }
 
   &--down {
-    background: rgba(239, 68, 68, 0.12);
-    color: #ef4444;
+    background: $danger-bg;
+    color: $danger;
   }
 }
 
 /* ==========================================================================
-   PANELS (chart + table)
+   REVENUE PANEL
    ========================================================================== */
-.panel {
-  background: #fff;
-  border-radius: 22px;
-  padding: 24px;
-  box-shadow: 0 10px 34px rgba(84, 62, 170, 0.05);
-  animation: cardIn 0.5s ease-out both;
-
-  @media (max-width: 768px) {
-    padding: 18px 14px;
-    border-radius: 18px;
-  }
-
-  &__head {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 14px;
-    flex-wrap: wrap;
-    margin-bottom: 18px;
-  }
-
-  &__title {
-    font-family: 'Playfair Display', serif;
-    font-size: 21px;
-    font-weight: 700;
-    color: $dark;
-  }
-
-  &__subtitle {
-    font-size: 13px;
-    color: #8a8fb0;
-    margin-top: 3px;
-  }
-}
-
 .revenue-total {
   display: flex;
   align-items: center;
@@ -244,46 +232,9 @@ $text: #606785;
     font-weight: 700;
     color: $dark;
 
-    @media (max-width: 768px) {
+    @include below($bp-md) {
       font-size: 22px;
     }
-  }
-}
-
-.filter-pills {
-  display: inline-flex;
-  gap: 4px;
-  background: #f5f0ff;
-  border-radius: 12px;
-  padding: 4px;
-}
-
-.filter-pill {
-  border: none;
-  background: none;
-  cursor: pointer;
-  padding: 8px 16px;
-  border-radius: 9px;
-  font-family: 'Poppins', sans-serif;
-  font-size: 13px;
-  font-weight: 500;
-  color: $text;
-  transition: all 0.25s ease;
-
-  @media (max-width: 480px) {
-    padding: 7px 11px;
-    font-size: 12px;
-  }
-
-  &:hover {
-    color: $primary;
-  }
-
-  &--active {
-    background: #fff;
-    color: $primary;
-    font-weight: 600;
-    box-shadow: 0 6px 16px rgba(122, 92, 255, 0.18);
   }
 }
 
@@ -292,8 +243,12 @@ $text: #606785;
   height: 330px;
   width: 100%;
 
-  @media (max-width: 768px) {
+  @include below($bp-md) {
     height: 260px;
+  }
+
+  @include below($bp-xs) {
+    height: 220px;
   }
 }
 
@@ -315,10 +270,6 @@ $text: #606785;
   }
 }
 
-.table-wrap {
-  overflow-x: auto;
-}
-
 .bookings-table {
   width: 100%;
   border-collapse: collapse;
@@ -331,7 +282,7 @@ $text: #606785;
     font-weight: 600;
     letter-spacing: 0.8px;
     text-transform: uppercase;
-    color: #a5aac6;
+    color: $faint;
     border-bottom: 1px solid #f0edfb;
     white-space: nowrap;
   }
@@ -348,7 +299,7 @@ $text: #606785;
     transition: background 0.2s ease;
 
     &:hover {
-      background: #faf8ff;
+      background: $surface-tint;
     }
 
     &:last-child td {
@@ -357,8 +308,19 @@ $text: #606785;
   }
 }
 
+/* Phones: each booking becomes a card instead of scrolling 840px sideways */
+@include below($bp-sm) {
+  .bookings-panel .table-wrap {
+    overflow-x: visible;
+  }
+
+  .bookings-table {
+    @include stacked-table-cards;
+  }
+}
+
 .booking-id {
-  color: #8a8fb0;
+  color: $muted;
   font-size: 12.5px;
   font-weight: 500;
 }
@@ -367,6 +329,7 @@ $text: #606785;
   display: flex;
   align-items: center;
   gap: 10px;
+  min-width: 0;
 
   strong {
     font-weight: 600;
@@ -396,48 +359,8 @@ $text: #606785;
 
 .amount-cell {
   font-weight: 600;
-}
 
-.status-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 12px;
-  border-radius: 999px;
-  font-size: 12px;
-  font-weight: 600;
-
-  &::before {
-    content: '';
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  &--confirmed {
-    background: rgba(34, 197, 94, 0.12);
-    color: #16a34a;
-  }
-
-  &--pending {
-    background: rgba(245, 158, 11, 0.14);
-    color: #d97706;
-  }
-
-  &--rescheduled {
-    background: rgba(59, 130, 246, 0.12);
-    color: #2563eb;
-  }
-}
-
-@keyframes cardIn {
-  from {
-    opacity: 0;
-    transform: translateY(14px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  &--negative {
+    color: $danger;
   }
 }

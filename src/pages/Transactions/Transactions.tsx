@@ -14,9 +14,9 @@ import {
   Calendar,
   Receipt,
   AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
 } from 'lucide-react';
+import Pagination from '@/components/Pagination/Pagination';
+import { useModal } from '@/hooks/useModal';
 import { formatINR, getInitials } from '@/utils/helpers';
 import './Transactions.scss';
 
@@ -110,24 +110,9 @@ const Transactions: React.FC = () => {
     setPage(1);
   }, [search, statusFilter]);
 
-  // Escape closes modals; lock body scroll while a modal is open
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setTxnToDelete(null);
-        setViewTxn(null);
-      }
-    };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
-
-  useEffect(() => {
-    document.body.style.overflow = viewTxn || txnToDelete ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [viewTxn, txnToDelete]);
+  // Escape, body-scroll lock and focus trapping. Only the topmost dialog traps.
+  const detailRef = useModal(Boolean(viewTxn) && !txnToDelete, () => setViewTxn(null));
+  const confirmRef = useModal(Boolean(txnToDelete), () => setTxnToDelete(null));
 
   const confirmDelete = () => {
     if (!txnToDelete) return;
@@ -188,8 +173,8 @@ const Transactions: React.FC = () => {
             <table className="users-table">
               <thead>
                 <tr>
-                  <th>Txn ID</th>
                   <th>User</th>
+                  <th>Txn ID</th>
                   <th>Type</th>
                   <th>Amount</th>
                   <th>Status</th>
@@ -200,8 +185,7 @@ const Transactions: React.FC = () => {
               <tbody>
                 {pageRows.map((txn) => (
                   <tr key={txn.id} onClick={() => setViewTxn(txn)}>
-                    <td className="txn-id">#{txn.id}</td>
-                    <td>
+                    <td className="cell-primary" data-label="User">
                       <div className="user-cell">
                         <span className={`user-avatar user-avatar--${toneOf(txn)}`}>
                           {getInitials(txn.user)}
@@ -212,20 +196,28 @@ const Transactions: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td>
+                    <td className="txn-id" data-label="Txn ID">
+                      #{txn.id}
+                    </td>
+                    <td data-label="Type">
                       <span className={`type-badge ${TYPE_CLASS[txn.type]}`}>{txn.type}</span>
                     </td>
-                    <td className={`amount-cell ${txn.type === 'Refund' ? 'amount-cell--negative' : ''}`}>
+                    <td
+                      className={`amount-cell ${txn.type === 'Refund' ? 'amount-cell--negative' : ''}`}
+                      data-label="Amount"
+                    >
                       {txn.type === 'Refund' ? '-' : ''}
                       {formatINR(txn.amount)}
                     </td>
-                    <td>
+                    <td data-label="Status">
                       <span className={`status-pill status-pill--${txn.status.toLowerCase()}`}>
                         {txn.status}
                       </span>
                     </td>
-                    <td className="txn-date">{txn.date}</td>
-                    <td>
+                    <td className="txn-date" data-label="Date">
+                      {txn.date}
+                    </td>
+                    <td data-label="Actions">
                       <div className="row-actions">
                         <button
                           type="button"
@@ -274,38 +266,7 @@ const Transactions: React.FC = () => {
             <span className="table-footer__info">
               Showing {rangeStart}–{rangeEnd} of {filtered.length}
             </span>
-            <div className="pagination">
-              <button
-                type="button"
-                className="page-btn"
-                disabled={currentPage === 1}
-                onClick={() => setPage(currentPage - 1)}
-                aria-label="Previous page"
-              >
-                <ChevronLeft />
-              </button>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  className={`page-btn ${currentPage === pageNumber ? 'page-btn--active' : ''}`}
-                  onClick={() => setPage(pageNumber)}
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={currentPage === pageNumber ? 'page' : undefined}
-                >
-                  {pageNumber}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="page-btn"
-                disabled={currentPage === totalPages}
-                onClick={() => setPage(currentPage + 1)}
-                aria-label="Next page"
-              >
-                <ChevronRight />
-              </button>
-            </div>
+            <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
         )}
       </div>
@@ -315,6 +276,7 @@ const Transactions: React.FC = () => {
         <div className="modal-overlay" onClick={() => setViewTxn(null)}>
           <div
             className="user-modal"
+            ref={detailRef}
             role="dialog"
             aria-modal="true"
             aria-label={`Transaction ${viewTxn.id}`}
@@ -405,6 +367,7 @@ const Transactions: React.FC = () => {
         <div className="modal-overlay" onClick={() => setTxnToDelete(null)}>
           <div
             className="confirm-modal"
+            ref={confirmRef}
             role="alertdialog"
             aria-modal="true"
             aria-label="Confirm delete"

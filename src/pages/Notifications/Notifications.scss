@@ -1,5 +1,6 @@
-// Reuse the panel/toolbar/pills/modal system from the Users page
-@import '../Users/Users.scss';
+// The panel/toolbar/pills/modal system is global (styles/components/_management.scss)
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
 
 /* ==========================================================================
    NOTIFICATIONS — additions on top of the shared management styles
@@ -426,15 +427,5 @@
   }
 }
 
-/* Extra status colours used by notifications */
-.status-pill {
-  &--sent {
-    background: rgba(34, 197, 94, 0.12);
-    color: #16a34a;
-  }
-
-  &--scheduled {
-    background: rgba(123, 77, 255, 0.12);
-    color: #7b4dff;
-  }
-}
+/* Status colours (sent / scheduled) come from the shared .status-pill in
+   styles/components/_management.scss */

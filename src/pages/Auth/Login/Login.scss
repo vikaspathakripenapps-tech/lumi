@@ -1,19 +1,12 @@
 @import "@/styles/core/_variables.scss";
-@import "@/styles/core/_mixins.scss";
+@import "@/styles/core/_breakpoints.scss";
 
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Poppins:wght@400;500;600&display=swap');
-
-// Local Variables for this page
-$primary: #7b4dff;
-$secondary: #9d74ff;
-$dark: #2a285c;
-$text: #606785;
-$border: #d8ccff;
+// Page-only token (everything else comes from the shared token file)
 $bg: #faf8ff;
 
 .login-container {
   display: flex;
-  min-height: 100vh;
+  min-height: 100dvh;
   width: 100%;
   padding: 24px;
   background-color: #f8f6ff;
@@ -33,7 +26,7 @@ $bg: #faf8ff;
 .login-content {
   display: flex;
   width: 100%;
-  min-height: calc(100vh - 48px);
+  min-height: calc(100dvh - 48px);
   border-radius: 32px;
   overflow: hidden;
   position: relative;
@@ -42,7 +35,7 @@ $bg: #faf8ff;
   @media (max-width: 1024px) {
     flex-direction: column;
     border-radius: 24px;
-    min-height: 100vh;
+    min-height: 100dvh;
   }
 
   @media (max-width: 768px) {
@@ -70,7 +63,7 @@ $bg: #faf8ff;
 
   @media (max-width: 1024px) {
     flex: 0 0 auto;
-    height: 40vh;
+    height: 40dvh;
     min-height: 280px;
     padding: 32px 24px;
     align-items: center;

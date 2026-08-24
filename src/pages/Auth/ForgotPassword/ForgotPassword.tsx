@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { useNavigate } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import {
   Sparkles,
   Moon,
@@ -15,6 +16,7 @@ import {
   CheckCircle2,
   ShieldCheck,
 } from 'lucide-react';
+import { apiFetch, errorMessage } from '@/config/api';
 import './ForgotPassword.scss';
 
 /* ==========================================================================
@@ -225,6 +227,7 @@ const ForgotPassword: React.FC = () => {
   const [submitting, setSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [resetToken, setResetToken] = useState('');
 
   /* ---------- Step 1: email ---------- */
   const emailForm = useForm({ defaultValues: { email: '' } });
@@ -243,14 +246,24 @@ const ForgotPassword: React.FC = () => {
 
   const submitEmail = emailForm.handleSubmit(async (data) => {
     setSubmitting(true);
-    // TODO: replace with the real "send OTP" API call
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    setSubmitting(false);
-    setEmail(data.email);
-    setOtp('');
-    setOtpError('');
-    setSecondsLeft(RESEND_SECONDS);
-    setStep(1);
+    try {
+      const result = await apiFetch<any>('/api/admin/auth/forgot-password', {
+        method: 'POST',
+        body: { email: data.email },
+      });
+
+      setEmail(data.email);
+      setOtp('');
+      setOtpError('');
+      setSecondsLeft(RESEND_SECONDS);
+      setStep(1);
+      toast.success(result?.message || 'OTP sent successfully!');
+    } catch (error) {
+      console.error('Forgot password error:', error);
+      toast.error(errorMessage(error, 'Failed to send OTP. Please try again.'));
+    } finally {
+      setSubmitting(false);
+    }
   });
 
   const verifyOtp = useCallback(
@@ -260,29 +273,67 @@ const ForgotPassword: React.FC = () => {
         return;
       }
       setSubmitting(true);
-      // TODO: replace with the real "verify OTP" API call
-      await new Promise((resolve) => setTimeout(resolve, 700));
-      setSubmitting(false);
-      setOtpError('');
-      setStep(2);
+      try {
+        const result = await apiFetch<any>('/api/admin/auth/forgot-password/verify', {
+          method: 'POST',
+          body: { email, code },
+        });
+
+        setOtpError('');
+        setStep(2);
+        setResetToken(result?.reset_token || result?.token || '');
+        toast.success(result?.message || 'OTP verified successfully!');
+      } catch (error) {
+        console.error('Verify OTP error:', error);
+        setOtpError(errorMessage(error, 'Invalid OTP. Please try again.'));
+      } finally {
+        setSubmitting(false);
+      }
     },
-    []
+    [email]
   );
 
   const resendOtp = async () => {
     if (secondsLeft > 0) return;
-    // TODO: replace with the real "resend OTP" API call
-    setOtp('');
-    setOtpError('');
-    setSecondsLeft(RESEND_SECONDS);
+    setSubmitting(true);
+    try {
+      await apiFetch('/api/admin/auth/forgot-password', {
+        method: 'POST',
+        body: { email },
+      });
+
+      setOtp('');
+      setOtpError('');
+      setSecondsLeft(RESEND_SECONDS);
+      toast.success('OTP resent successfully!');
+    } catch (error) {
+      console.error('Resend OTP error:', error);
+      toast.error(errorMessage(error, 'Failed to resend OTP.'));
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const submitPassword = passwordForm.handleSubmit(async () => {
+  const submitPassword = passwordForm.handleSubmit(async (data) => {
     setSubmitting(true);
-    // TODO: replace with the real "reset password" API call
-    await new Promise((resolve) => setTimeout(resolve, 700));
-    setSubmitting(false);
-    setStep(3);
+    try {
+      const result = await apiFetch<any>('/api/admin/auth/reset-password', {
+        method: 'POST',
+        body: {
+          reset_token: resetToken,
+          new_password: data.password,
+          confirm_password: data.confirmPassword,
+        },
+      });
+
+      setStep(3);
+      toast.success(result?.message || 'Password reset successfully!');
+    } catch (error) {
+      console.error('Reset password error:', error);
+      toast.error(errorMessage(error, 'Failed to reset password.'));
+    } finally {
+      setSubmitting(false);
+    }
   });
 
   const goToLogin = () => navigate('/login');

@@ -1,5 +1,62 @@
-$mobile: 480px;
-$tablet: 768px;
-$laptop: 1024px;
-$desktop: 1280px;
-$largeDesktop: 1440px;
+/* ==========================================================================
+   BREAKPOINTS + RESPONSIVE MIXINS
+   Single source of truth for every media query in the app.
+   Import this file wherever you need `below()`, `touch()` etc.
+   Mixins emit no CSS on their own, so importing repeatedly is free.
+   ========================================================================== */
+
+$bp-xs: 480px; // small phones
+$bp-sm: 640px; // phones — tables switch to stacked cards below this
+$bp-md: 768px; // large phones / small tablets
+$bp-lg: 1024px; // tablets — sidebar collapses into a drawer below this
+$bp-xl: 1280px; // small laptops
+$bp-2xl: 1440px; // desktops
+
+/* Legacy aliases kept so older page styles keep compiling */
+$mobile: $bp-xs;
+$tablet: $bp-md;
+$laptop: $bp-lg;
+$desktop: $bp-xl;
+$largeDesktop: $bp-2xl;
+
+/* Max-width query — the default direction for this codebase */
+@mixin below($breakpoint) {
+  @media (max-width: $breakpoint) {
+    @content;
+  }
+}
+
+/* Min-width query */
+@mixin above($breakpoint) {
+  @media (min-width: $breakpoint + 1px) {
+    @content;
+  }
+}
+
+/* Between two breakpoints, inclusive of the lower bound */
+@mixin between($from, $to) {
+  @media (min-width: $from + 1px) and (max-width: $to) {
+    @content;
+  }
+}
+
+/* Touch devices — used to grow hit targets to the 44px accessibility minimum */
+@mixin touch {
+  @media (hover: none) and (pointer: coarse) {
+    @content;
+  }
+}
+
+/* Users who asked the OS to tone animation down */
+@mixin reduced-motion {
+  @media (prefers-reduced-motion: reduce) {
+    @content;
+  }
+}
+
+/* Short viewports (landscape phones) — modals need to breathe */
+@mixin short-viewport {
+  @media (max-height: 560px) {
+    @content;
+  }
+}

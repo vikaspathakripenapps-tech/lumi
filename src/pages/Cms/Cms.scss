@@ -1,5 +1,6 @@
-// Reuse the panel/chip/button system from the Users page
-@import '../Users/Users.scss';
+// The panel/chip/button system is global (styles/components/_management.scss)
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
 
 /* ==========================================================================
    CMS MANAGEMENT — additions on top of the shared management styles

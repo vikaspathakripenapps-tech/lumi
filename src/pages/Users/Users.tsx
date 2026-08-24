@@ -1,5 +1,7 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/redux/store';
 import {
   Search,
   Eye,
@@ -16,14 +18,17 @@ import {
   Star,
   Sparkles,
   AlertTriangle,
-  ChevronLeft,
-  ChevronRight,
+  ShieldOff,
+  ShieldCheck,
 } from 'lucide-react';
+import Loader from '@/components/Loader/Loader';
+import Pagination from '@/components/Pagination/Pagination';
+import { apiFetch, errorMessage, isLiveToken } from '@/config/api';
+import { useModal } from '@/hooks/useModal';
 import { getInitials } from '@/utils/helpers';
-import './Users.scss';
 
 /* ==========================================================================
-   MOCK DATA — replace with the real "get users" API call
+   MOCK DATA — used while a demo/bypass token is active
    ========================================================================== */
 
 interface AppUser {
@@ -31,7 +36,7 @@ interface AppUser {
   name: string;
   email: string;
   phone: string;
-  gender: 'Male' | 'Female';
+  gender: string;
   dob: string;
   birthTime: string;
   birthPlace: string;
@@ -39,6 +44,7 @@ interface AppUser {
   status: 'Active' | 'Inactive';
   joined: string;
   bookings: number;
+  avatarUrl?: string | null;
 }
 
 const USERS_DATA: AppUser[] = [
@@ -54,7 +60,7 @@ const USERS_DATA: AppUser[] = [
   { id: 'USR-1010', name: 'Meera Joshi', email: 'meera.joshi@gmail.com', phone: '+91 99887 76655', gender: 'Female', dob: '03 Oct 1993', birthTime: '10:30 AM', birthPlace: 'Pune, Maharashtra', zodiac: '♎ Libra', status: 'Active', joined: '28 Apr 2025', bookings: 19 },
   { id: 'USR-1011', name: 'Arjun Reddy', email: 'arjun.reddy@gmail.com', phone: '+91 88776 65544', gender: 'Male', dob: '27 May 1991', birthTime: '03:45 PM', birthPlace: 'Bengaluru, Karnataka', zodiac: '♊ Gemini', status: 'Inactive', joined: '10 May 2025', bookings: 2 },
   { id: 'USR-1012', name: 'Kavya Desai', email: 'kavya.desai@gmail.com', phone: '+91 77665 54433', gender: 'Female', dob: '12 Jan 2000', birthTime: '06:20 AM', birthPlace: 'Surat, Gujarat', zodiac: '♑ Capricorn', status: 'Active', joined: '22 May 2025', bookings: 5 },
-  { id: 'USR-1013', name: 'Rahul Khanna', email: 'rahul.khanna@gmail.com', phone: '+91 66554 43322', gender: 'Male', dob: '05 Apr 1989', birthTime: '01:35 PM', birthPlace: 'New Delhi', zodiac: '♈ Aries', status: 'Active', joined: '30 May 2025', bookings: 27 },
+  { id: 'USR-1013', name: 'Rahul Khanna', email: 'rahul.khanna@gmail.com', phone: '+91 66554 43322', gender: 'Male', dob: '05 Apr 1989', birthTime: '01:35 PM', birthPlace: 'New Delhi', zodiac: '♈ Aries', status: 'Active', joined: '27 May 2025', bookings: 27 },
 ];
 
 const PAGE_SIZE = 6;
@@ -64,72 +70,224 @@ type StatusFilter = 'All' | 'Active' | 'Inactive';
 const STATUS_FILTERS: StatusFilter[] = ['All', 'Active', 'Inactive'];
 
 // Stable avatar colour per user (doesn't shift when the list is filtered)
-const toneOf = (user: AppUser) => user.name.charCodeAt(0) % 5;
+const toneOf = (user: AppUser) => (user.name || 'U').charCodeAt(0) % 5;
+
+interface ApiUser {
+  [key: string]: unknown;
+}
+
+const mapUser = (raw: ApiUser, index: number): AppUser => {
+  const value = (...keys: string[]): string | undefined => {
+    for (const key of keys) {
+      const found = raw[key];
+      if (found !== undefined && found !== null && found !== '') return String(found);
+    }
+    return undefined;
+  };
+
+  const firstName = value('first_name');
+  const composed = firstName ? `${firstName} ${value('last_name') ?? ''}`.trim() : undefined;
+  const joinedRaw = value('joined_on', 'joined', 'created_at');
+  const joinedDate = joinedRaw ? new Date(joinedRaw) : null;
+
+  return {
+    id: value('id', '_id') ?? `USR-${index}`,
+    name: value('name', 'full_name') ?? composed ?? 'Unknown',
+    email: value('email') ?? 'N/A',
+    phone: value('phone', 'phone_number', 'mobile') ?? 'N/A',
+    gender: value('gender') ?? 'N/A',
+    dob: value('dob', 'date_of_birth') ?? 'N/A',
+    birthTime: value('birthTime', 'time_of_birth', 'birth_time') ?? 'N/A',
+    birthPlace: value('birthPlace', 'place_of_birth', 'birth_place') ?? 'N/A',
+    zodiac: value('zodiac') ?? 'N/A',
+    status: raw.is_active === false || value('status', 'admin_status') === 'Inactive' ? 'Inactive' : 'Active',
+    joined:
+      joinedDate && !Number.isNaN(joinedDate.getTime())
+        ? joinedDate.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+        : (joinedRaw ?? 'N/A'),
+    bookings: Number(raw.bookings ?? raw.total_bookings ?? 0),
+    avatarUrl: value('avatar_url') ?? null,
+  };
+};
 
 /* ==========================================================================
    MAIN COMPONENT
    ========================================================================== */
 
 const Users: React.FC = () => {
-  const [users, setUsers] = useState<AppUser[]>(USERS_DATA);
+  const token = useSelector((state: RootState) => state.auth.token);
+  const liveApi = isLiveToken(token);
+
+  const [users, setUsers] = useState<AppUser[]>([]);
+  const [totalUsers, setTotalUsers] = useState(0);
   const [search, setSearch] = useState('');
+  const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('All');
   const [page, setPage] = useState(1);
   const [viewUser, setViewUser] = useState<AppUser | null>(null);
   const [userToDelete, setUserToDelete] = useState<AppUser | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    const phoneQuery = query.replace(/\s/g, '');
-    return users.filter((user) => {
-      const matchesQuery =
-        !query ||
-        user.name.toLowerCase().includes(query) ||
-        user.email.toLowerCase().includes(query) ||
-        user.phone.replace(/\s/g, '').includes(phoneQuery);
-      const matchesStatus = statusFilter === 'All' || user.status === statusFilter;
-      return matchesQuery && matchesStatus;
-    });
-  }, [users, search, statusFilter]);
-
-  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
-  const currentPage = Math.min(page, totalPages);
-  const pageRows = filtered.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
-  const rangeStart = filtered.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
-  const rangeEnd = Math.min(currentPage * PAGE_SIZE, filtered.length);
+  // Debounce search
+  useEffect(() => {
+    const handler = setTimeout(() => setDebouncedSearch(search), 500);
+    return () => clearTimeout(handler);
+  }, [search]);
 
   // Back to page 1 whenever the search or filter changes
   useEffect(() => {
     setPage(1);
-  }, [search, statusFilter]);
+  }, [debouncedSearch, statusFilter]);
 
-  // Escape closes modals; lock body scroll while a modal is open
+  /* ------------------------------ FETCH ------------------------------ */
   useEffect(() => {
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        setUserToDelete(null);
-        setViewUser(null);
+    // Abort the previous request when the query changes so a slow response
+    // can no longer overwrite a newer one.
+    const controller = new AbortController();
+
+    const load = async () => {
+      setLoading(true);
+
+      if (!liveApi) {
+        let filtered = USERS_DATA.filter((user) => statusFilter === 'All' || user.status === statusFilter);
+        if (debouncedSearch) {
+          const query = debouncedSearch.toLowerCase();
+          filtered = filtered.filter(
+            (user) =>
+              user.name.toLowerCase().includes(query) ||
+              user.email.toLowerCase().includes(query) ||
+              user.phone.toLowerCase().includes(query),
+          );
+        }
+        setTotalUsers(filtered.length);
+        setUsers(filtered.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE));
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const params = new URLSearchParams({
+          page: String(page),
+          page_size: String(PAGE_SIZE),
+          admin_status: statusFilter.toLowerCase(),
+        });
+        if (debouncedSearch) params.append('search', debouncedSearch);
+
+        const result = await apiFetch<any>(`/api/admin/users?${params.toString()}`, {
+          token,
+          signal: controller.signal,
+        });
+
+        const items: ApiUser[] = result?.items || result?.data || result?.users || (Array.isArray(result) ? result : []);
+        const mapped = items.map(mapUser);
+
+        setUsers(mapped);
+
+        // Only fall back to an estimate when the server omits a total — using
+        // the page length unconditionally would collapse pagination to a
+        // single page. A reported total of 0 is valid and must be respected.
+        const reported = Number(result?.total ?? result?.count);
+        setTotalUsers(
+          Number.isFinite(reported)
+            ? reported
+            : (page - 1) * PAGE_SIZE + mapped.length + (mapped.length === PAGE_SIZE ? 1 : 0),
+        );
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('Fetch users error:', error);
+        toast.error(errorMessage(error, 'Failed to fetch users'));
+        setUsers([]);
+        setTotalUsers(0);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
       }
     };
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = viewUser || userToDelete ? 'hidden' : '';
-    return () => {
-      document.body.style.overflow = '';
-    };
-  }, [viewUser, userToDelete]);
+    load();
+    return () => controller.abort();
+  }, [page, statusFilter, debouncedSearch, token, liveApi]);
 
-  const confirmDelete = () => {
-    if (!userToDelete) return;
-    // TODO: replace with the real "delete user" API call
-    setUsers((prev) => prev.filter((user) => user.id !== userToDelete.id));
-    toast.success(`${userToDelete.name} has been deleted`);
+  const totalPages = Math.max(1, Math.ceil(totalUsers / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const rangeStart = totalUsers === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1;
+  const rangeEnd = Math.min(currentPage * PAGE_SIZE, totalUsers);
+
+  /* ------------------------------ MODALS ------------------------------ */
+  const closeModals = useCallback(() => {
     setUserToDelete(null);
     setViewUser(null);
+  }, []);
+
+  // Only the topmost dialog traps focus, so the stacked delete confirmation
+  // takes over from the profile view while it is open.
+  const profileRef = useModal(Boolean(viewUser) && !userToDelete, () => setViewUser(null));
+  const confirmRef = useModal(Boolean(userToDelete), () => setUserToDelete(null));
+
+  /* ------------------------------ ACTIONS ------------------------------ */
+  const confirmDelete = async () => {
+    if (!userToDelete) return;
+
+    if (liveApi) {
+      try {
+        await apiFetch(`/api/admin/users/${userToDelete.id}`, { method: 'DELETE', token });
+      } catch (error) {
+        console.error('Delete user error:', error);
+        toast.error(errorMessage(error, 'Failed to delete user'));
+        return;
+      }
+    }
+
+    setUsers((prev) => prev.filter((user) => user.id !== userToDelete.id));
+    setTotalUsers((prev) => Math.max(0, prev - 1));
+    toast.success(`${userToDelete.name} has been deleted`);
+    closeModals();
   };
+
+  const toggleBlockUser = async (target: AppUser) => {
+    const isBlocking = target.status === 'Active';
+    const nextStatus: AppUser['status'] = isBlocking ? 'Inactive' : 'Active';
+
+    const applyStatus = (status: AppUser['status']) => {
+      setUsers((prev) => prev.map((user) => (user.id === target.id ? { ...user, status } : user)));
+      setViewUser((prev) => (prev && prev.id === target.id ? { ...prev, status } : prev));
+    };
+
+    applyStatus(nextStatus); // optimistic
+
+    if (!liveApi) {
+      toast.success(`${target.name} has been ${isBlocking ? 'blocked' : 'activated'}. (Demo mode)`);
+      return;
+    }
+
+    try {
+      await apiFetch(`/api/admin/users/${target.id}/${isBlocking ? 'block' : 'unblock'}`, {
+        method: 'POST',
+        token,
+      });
+      toast.success(`${target.name} has been ${isBlocking ? 'blocked (marked inactive)' : 'activated'}.`);
+    } catch (error) {
+      console.error('Block/Activate user error:', error);
+      toast.error(errorMessage(error, `Failed to ${isBlocking ? 'block' : 'activate'} user`));
+      applyStatus(target.status); // revert
+    }
+  };
+
+  const detailRows = useMemo(
+    () =>
+      viewUser
+        ? [
+            { icon: Mail, label: 'Email Address', value: viewUser.email },
+            { icon: Phone, label: 'Phone Number', value: viewUser.phone },
+            { icon: UserIcon, label: 'Gender', value: viewUser.gender },
+            { icon: Calendar, label: 'Date of Birth', value: viewUser.dob },
+            { icon: Clock, label: 'Time of Birth', value: viewUser.birthTime },
+            { icon: MapPin, label: 'Place of Birth', value: viewUser.birthPlace },
+            { icon: CalendarCheck, label: 'Joined On', value: viewUser.joined },
+            { icon: Star, label: 'Total Bookings', value: String(viewUser.bookings) },
+          ]
+        : [],
+    [viewUser],
+  );
 
   return (
     <div className="users-page">
@@ -139,7 +297,7 @@ const Users: React.FC = () => {
           <div className="users-toolbar__left">
             <h2 className="panel__title">All Users</h2>
             <span className="count-chip">
-              <UsersIcon size={13} aria-hidden="true" /> {filtered.length} users
+              <UsersIcon size={13} aria-hidden="true" /> {totalUsers} users
             </span>
           </div>
 
@@ -173,7 +331,9 @@ const Users: React.FC = () => {
         </div>
 
         {/* TABLE */}
-        {pageRows.length > 0 ? (
+        {loading ? (
+          <Loader fullscreen={false} label="Loading users…" />
+        ) : users.length > 0 ? (
           <div className="table-wrap">
             <table className="users-table">
               <thead>
@@ -186,12 +346,12 @@ const Users: React.FC = () => {
                 </tr>
               </thead>
               <tbody>
-                {pageRows.map((user) => (
+                {users.map((user) => (
                   <tr key={user.id} onClick={() => setViewUser(user)}>
-                    <td>
+                    <td className="cell-primary" data-label="User">
                       <div className="user-cell">
                         <span className={`user-avatar user-avatar--${toneOf(user)}`}>
-                          {getInitials(user.name)}
+                          {user.avatarUrl ? <img src={user.avatarUrl} alt="" /> : getInitials(user.name)}
                         </span>
                         <div>
                           <strong>{user.name}</strong>
@@ -199,15 +359,25 @@ const Users: React.FC = () => {
                         </div>
                       </div>
                     </td>
-                    <td>{user.email}</td>
-                    <td>{user.phone}</td>
-                    <td>
-                      <span className={`status-pill status-pill--${user.status.toLowerCase()}`}>
-                        {user.status}
-                      </span>
+                    <td data-label="Email">{user.email}</td>
+                    <td data-label="Phone">{user.phone}</td>
+                    <td data-label="Status">
+                      <span className={`status-pill status-pill--${user.status.toLowerCase()}`}>{user.status}</span>
                     </td>
-                    <td>
+                    <td data-label="Actions">
                       <div className="row-actions">
+                        <button
+                          type="button"
+                          className={`action-btn ${user.status === 'Active' ? 'action-btn--delete' : 'action-btn--view'}`}
+                          title={user.status === 'Active' ? 'Block User' : 'Activate User'}
+                          aria-label={`${user.status === 'Active' ? 'Block' : 'Activate'} ${user.name}`}
+                          onClick={(event) => {
+                            event.stopPropagation();
+                            toggleBlockUser(user);
+                          }}
+                        >
+                          {user.status === 'Active' ? <ShieldOff /> : <ShieldCheck />}
+                        </button>
                         <button
                           type="button"
                           className="action-btn action-btn--view"
@@ -250,76 +420,39 @@ const Users: React.FC = () => {
         )}
 
         {/* PAGINATION */}
-        {filtered.length > 0 && (
+        {!loading && totalUsers > 0 && (
           <div className="table-footer">
             <span className="table-footer__info">
-              Showing {rangeStart}–{rangeEnd} of {filtered.length}
+              Showing {rangeStart}–{rangeEnd} of {totalUsers}
             </span>
-            <div className="pagination">
-              <button
-                type="button"
-                className="page-btn"
-                disabled={currentPage === 1}
-                onClick={() => setPage(currentPage - 1)}
-                aria-label="Previous page"
-              >
-                <ChevronLeft />
-              </button>
-              {Array.from({ length: totalPages }, (_, index) => index + 1).map((pageNumber) => (
-                <button
-                  key={pageNumber}
-                  type="button"
-                  className={`page-btn ${currentPage === pageNumber ? 'page-btn--active' : ''}`}
-                  onClick={() => setPage(pageNumber)}
-                  aria-label={`Page ${pageNumber}`}
-                  aria-current={currentPage === pageNumber ? 'page' : undefined}
-                >
-                  {pageNumber}
-                </button>
-              ))}
-              <button
-                type="button"
-                className="page-btn"
-                disabled={currentPage === totalPages}
-                onClick={() => setPage(currentPage + 1)}
-                aria-label="Next page"
-              >
-                <ChevronRight />
-              </button>
-            </div>
+            <Pagination page={currentPage} totalPages={totalPages} onChange={setPage} />
           </div>
         )}
       </div>
 
       {/* ---------------- VIEW PROFILE MODAL ---------------- */}
       {viewUser && (
-        <div className="modal-overlay" onClick={() => setViewUser(null)}>
+        <div className="modal-overlay" onClick={closeModals}>
           <div
             className="user-modal"
+            ref={profileRef}
             role="dialog"
             aria-modal="true"
             aria-label={`${viewUser.name}'s profile`}
             onClick={(event) => event.stopPropagation()}
           >
-            <button
-              type="button"
-              className="modal-close"
-              onClick={() => setViewUser(null)}
-              aria-label="Close"
-            >
+            <button type="button" className="modal-close" onClick={closeModals} aria-label="Close">
               <X />
             </button>
 
             <div className="user-modal__hero">
               <span className={`user-modal__avatar user-avatar--${toneOf(viewUser)}`}>
-                {getInitials(viewUser.name)}
+                {viewUser.avatarUrl ? <img src={viewUser.avatarUrl} alt="" /> : getInitials(viewUser.name)}
               </span>
               <h3>{viewUser.name}</h3>
               <span className="user-modal__id">#{viewUser.id}</span>
               <div className="user-modal__badges">
-                <span className={`status-pill status-pill--${viewUser.status.toLowerCase()}`}>
-                  {viewUser.status}
-                </span>
+                <span className={`status-pill status-pill--${viewUser.status.toLowerCase()}`}>{viewUser.status}</span>
                 <span className="zodiac-badge">
                   <Sparkles size={12} aria-hidden="true" /> {viewUser.zodiac}
                 </span>
@@ -327,16 +460,7 @@ const Users: React.FC = () => {
             </div>
 
             <div className="user-modal__grid">
-              {[
-                { icon: Mail, label: 'Email Address', value: viewUser.email },
-                { icon: Phone, label: 'Phone Number', value: viewUser.phone },
-                { icon: UserIcon, label: 'Gender', value: viewUser.gender },
-                { icon: Calendar, label: 'Date of Birth', value: viewUser.dob },
-                { icon: Clock, label: 'Time of Birth', value: viewUser.birthTime },
-                { icon: MapPin, label: 'Place of Birth', value: viewUser.birthPlace },
-                { icon: CalendarCheck, label: 'Joined On', value: viewUser.joined },
-                { icon: Star, label: 'Total Bookings', value: String(viewUser.bookings) },
-              ].map(({ icon: Icon, label, value }) => (
+              {detailRows.map(({ icon: Icon, label, value }) => (
                 <div className="detail-item" key={label}>
                   <div className="detail-item__icon">
                     <Icon aria-hidden="true" />
@@ -350,12 +474,24 @@ const Users: React.FC = () => {
             </div>
 
             <div className="user-modal__footer">
+              <button type="button" className="btn-danger" onClick={() => setUserToDelete(viewUser)}>
+                <Trash2 size={16} aria-hidden="true" /> Delete User
+              </button>
               <button
                 type="button"
-                className="btn-danger"
-                onClick={() => setUserToDelete(viewUser)}
+                className="btn-ghost"
+                style={{ color: viewUser.status === 'Active' ? '#f43f5e' : '#10b981', marginInlineStart: 'auto' }}
+                onClick={() => toggleBlockUser(viewUser)}
               >
-                <Trash2 size={16} aria-hidden="true" /> Delete User
+                {viewUser.status === 'Active' ? (
+                  <>
+                    <ShieldOff size={16} aria-hidden="true" /> Block User
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck size={16} aria-hidden="true" /> Activate User
+                  </>
+                )}
               </button>
               <button type="button" className="btn-ghost" onClick={() => setViewUser(null)}>
                 Close
@@ -370,6 +506,7 @@ const Users: React.FC = () => {
         <div className="modal-overlay" onClick={() => setUserToDelete(null)}>
           <div
             className="confirm-modal"
+            ref={confirmRef}
             role="alertdialog"
             aria-modal="true"
             aria-label="Confirm delete"
@@ -380,8 +517,7 @@ const Users: React.FC = () => {
             </div>
             <h3>Delete User?</h3>
             <p>
-              Are you sure you want to delete <strong>{userToDelete.name}</strong>? This action
-              cannot be undone.
+              Are you sure you want to delete <strong>{userToDelete.name}</strong>? This action cannot be undone.
             </p>
             <div className="confirm-modal__actions">
               <button type="button" className="btn-ghost" onClick={() => setUserToDelete(null)}>

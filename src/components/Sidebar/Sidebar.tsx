@@ -6,6 +6,7 @@ import {
   Sparkles,
   LayoutDashboard,
   Users,
+  Inbox,
   CreditCard,
   CalendarDays,
   FileText,
@@ -24,6 +25,7 @@ interface SidebarProps {
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/users', label: 'User Management', icon: Users },
+  { to: '/requests', label: 'Request Management', icon: Inbox },
   { to: '/transactions', label: 'Transaction Management', icon: CreditCard },
   { to: '/bookings', label: 'Booking Management', icon: CalendarDays },
   { to: '/cms', label: 'CMS Management', icon: FileText },
@@ -33,6 +35,24 @@ const NAV_ITEMS = [
 const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  // Escape closes the mobile drawer, and the page behind it must not scroll
+  // while it is open.
+  React.useEffect(() => {
+    if (!open) return;
+
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+
+    document.addEventListener('keydown', onKey);
+    document.body.classList.add('no-scroll');
+
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.classList.remove('no-scroll');
+    };
+  }, [open, onClose]);
 
   const handleLogout = () => {
     dispatch(logout());

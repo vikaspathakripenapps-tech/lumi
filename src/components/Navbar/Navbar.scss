@@ -1,6 +1,5 @@
-$primary: #7b4dff;
-$dark: #2a285c;
-$text: #606785;
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
 
 .navbar {
   position: sticky;

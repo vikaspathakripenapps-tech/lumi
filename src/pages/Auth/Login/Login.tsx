@@ -4,15 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { setCredentials } from '@/redux/auth/authSlice';
-import {
-  Sparkles,
-  Moon,
-  Mail,
-  Lock,
-  Eye,
-  EyeOff,
-  ShieldCheck
-} from 'lucide-react';
+import { Sparkles, Moon, Mail, Lock, Eye, EyeOff } from 'lucide-react';
+import { apiFetch, errorMessage } from '@/config/api';
 import './Login.scss';
 
 /* ==========================================================================
@@ -89,12 +82,18 @@ const Card: React.FC<CardProps> = ({ children, className }) => {
    MAIN LOGIN COMPONENT
    ========================================================================== */
 
+interface LoginForm {
+  email: string;
+  password: string;
+  rememberMe: boolean;
+}
+
 const Login: React.FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const { control, handleSubmit, formState: { errors } } = useForm({
+  const { control, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginForm>({
     defaultValues: {
       email: '',
       password: '',
@@ -102,19 +101,27 @@ const Login: React.FC = () => {
     }
   });
 
-  const onSubmit = (data: any) => {
-    // TODO: replace with the real login API call
-    const rawName = String(data.email).split('@')[0].replace(/[._-]+/g, ' ').trim();
-    const name = rawName.replace(/\b\w/g, (char: string) => char.toUpperCase()) || 'Admin';
+  const onSubmit = async (data: LoginForm) => {
+    try {
+      const result = await apiFetch<any>('/api/admin/auth/login', {
+        method: 'POST',
+        body: { email: data.email, password: data.password },
+      });
 
-    dispatch(
-      setCredentials({
-        user: { name, email: data.email, role: 'Super Admin' },
-        token: 'astro-admin-demo-token',
-      })
-    );
-    toast.success(`Welcome back, ${name} ✨`);
-    navigate('/dashboard', { replace: true });
+      const rawName = data.email.split('@')[0].replace(/[._-]+/g, ' ').trim();
+      const fallbackName = rawName.replace(/\b\w/g, (char) => char.toUpperCase()) || 'Admin';
+
+      const name = result?.user?.name || fallbackName;
+      const role = result?.user?.role || 'Super Admin';
+      const token = result?.token || result?.access_token || 'astro-admin-demo-token';
+
+      dispatch(setCredentials({ user: { name, email: data.email, role }, token }));
+      toast.success(`Welcome back, ${name} ✨`);
+      navigate('/dashboard', { replace: true });
+    } catch (error) {
+      console.error('Login error:', error);
+      toast.error(errorMessage(error, 'Login failed. Please check your credentials.'));
+    }
   };
 
   return (
@@ -256,15 +263,10 @@ const Login: React.FC = () => {
                 </Link>
               </div>
 
-              <Button type="submit" variant="primary" icon={<Sparkles size={18} />}>
-                Login to Dashboard
+              <Button type="submit" variant="primary" icon={<Sparkles size={18} />} disabled={isSubmitting}>
+                {isSubmitting ? 'Logging in...' : 'Login to Dashboard'}
               </Button>
 
-              <div className="divider">or</div>
-
-              {/* <Button type="button" variant="secondary" icon={<ShieldCheck size={18} color="#7b4dff" />}>
-                Login with OTP
-              </Button> */}
             </form>
 
             <div className="card-footer">

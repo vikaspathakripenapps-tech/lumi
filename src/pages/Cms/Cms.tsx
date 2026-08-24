@@ -1,7 +1,10 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
+import type { RootState } from '@/redux/store';
 import { FileText, Shield, StickyNote, PenLine, Save, Clock, X, Loader2 } from 'lucide-react';
 import RichTextEditor from '@/components/RichTextEditor/RichTextEditor';
+import { apiFetch, errorMessage, isLiveToken } from '@/config/api';
 import './Cms.scss';
 
 /* ==========================================================================
@@ -86,17 +89,7 @@ const DOC_META: Record<DocKey, { title: string; icon: React.ElementType; blurb: 
   notes: { title: 'Notes', icon: StickyNote, blurb: 'Internal notes and reminders for the admin team', wordLimit: 125 },
 };
 
-const STORAGE_KEY = 'cms_docs';
-
-const loadDocs = (): Record<DocKey, CmsDoc> => {
-  try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (raw) return { ...DEFAULT_DOCS, ...(JSON.parse(raw) as Partial<Record<DocKey, CmsDoc>>) };
-  } catch {
-    // corrupted storage — fall back to defaults
-  }
-  return DEFAULT_DOCS;
-};
+// Initial state falls back to DEFAULT_DOCS while loading
 
 const formatDateTime = (date: Date) => {
   const day = date.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
@@ -117,20 +110,46 @@ const wordCount = (html: string) => {
    ========================================================================== */
 
 const Cms: React.FC = () => {
-  const [docs, setDocs] = useState<Record<DocKey, CmsDoc>>(loadDocs);
+  const [docs, setDocs] = useState<Record<DocKey, CmsDoc>>(DEFAULT_DOCS);
   const [activeKey, setActiveKey] = useState<DocKey>('terms');
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState('');
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const token = useSelector((state: RootState) => state.auth.token);
 
   useEffect(() => {
-    setLoading(true);
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 600);
-    return () => clearTimeout(timer);
-  }, [activeKey]);
+    if (!isLiveToken(token)) {
+      const timer = setTimeout(() => setLoading(false), 600);
+      return () => clearTimeout(timer);
+    }
+
+    const controller = new AbortController();
+
+    const fetchDoc = async () => {
+      setLoading(true);
+      try {
+        const result = await apiFetch<any>(`/api/admin/cms/${activeKey}`, {
+          token,
+          signal: controller.signal,
+        });
+        if (result?.body) {
+          setDocs((prev) => ({
+            ...prev,
+            [activeKey]: { html: result.body, updated: formatDateTime(new Date()) },
+          }));
+        }
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        console.error('Failed to fetch doc', error);
+      } finally {
+        if (!controller.signal.aborted) setLoading(false);
+      }
+    };
+
+    fetchDoc();
+    return () => controller.abort();
+  }, [activeKey, token]);
 
   const activeDoc = docs[activeKey];
   const { title, icon: ActiveIcon, blurb, wordLimit } = DOC_META[activeKey];
@@ -170,18 +189,30 @@ const Cms: React.FC = () => {
       }
     }
     setSaving(true);
-    // TODO: replace with the real "update CMS page" API call
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    const next = {
-      ...docs,
-      [activeKey]: { html: draft, updated: formatDateTime(new Date()) },
-    };
-    setDocs(next);
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
-    setSaving(false);
-    setEditing(false);
-    setDraft('');
-    toast.success(`${title} updated successfully`);
+    try {
+      if (isLiveToken(token)) {
+        await apiFetch(`/api/admin/cms/${activeKey}`, {
+          method: 'PUT',
+          token,
+          body: { title, body: draft },
+        });
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+
+      setDocs((prev) => ({
+        ...prev,
+        [activeKey]: { html: draft, updated: formatDateTime(new Date()) },
+      }));
+      setEditing(false);
+      setDraft('');
+      toast.success(`${title} updated successfully`);
+    } catch (error) {
+      console.error('Save CMS doc error:', error);
+      toast.error(errorMessage(error, 'Failed to update content'));
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (

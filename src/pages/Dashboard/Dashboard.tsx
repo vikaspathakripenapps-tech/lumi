@@ -297,8 +297,8 @@ const Dashboard: React.FC = () => {
           <table className="bookings-table">
             <thead>
               <tr>
-                <th>Booking ID</th>
                 <th>Customer</th>
+                <th>Booking ID</th>
                 <th>Service</th>
                 <th>Astrologer</th>
                 <th>Date &amp; Time</th>
@@ -309,8 +309,7 @@ const Dashboard: React.FC = () => {
             <tbody>
               {UPCOMING_BOOKINGS.map((booking, index) => (
                 <tr key={booking.id}>
-                  <td className="booking-id">#{booking.id}</td>
-                  <td>
+                  <td className="cell-primary" data-label="Customer">
                     <div className="customer-cell">
                       <span className={`customer-avatar customer-avatar--${index % 5}`}>
                         {getInitials(booking.customer)}
@@ -318,11 +317,16 @@ const Dashboard: React.FC = () => {
                       <strong>{booking.customer}</strong>
                     </div>
                   </td>
-                  <td>{booking.service}</td>
-                  <td>{booking.astrologer}</td>
-                  <td>{booking.datetime}</td>
-                  <td className="amount-cell">{formatINR(booking.amount)}</td>
-                  <td>
+                  <td className="booking-id" data-label="Booking ID">
+                    #{booking.id}
+                  </td>
+                  <td data-label="Service">{booking.service}</td>
+                  <td data-label="Astrologer">{booking.astrologer}</td>
+                  <td data-label="Date &amp; Time">{booking.datetime}</td>
+                  <td className="amount-cell" data-label="Amount">
+                    {formatINR(booking.amount)}
+                  </td>
+                  <td data-label="Status">
                     <span className={`status-pill ${STATUS_CLASS[booking.status]}`}>{booking.status}</span>
                   </td>
                 </tr>

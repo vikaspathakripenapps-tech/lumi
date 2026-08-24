@@ -1,7 +1,5 @@
-$primary: #7b4dff;
-$dark: #2a285c;
-$text: #606785;
-$border: #d8ccff;
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
 
 .profile-page {
   display: flex;
@@ -15,7 +13,7 @@ $border: #d8ccff;
   gap: 22px;
   align-items: start;
 
-  @media (max-width: 1200px) {
+  @include below($bp-xl) {
     grid-template-columns: 1fr;
   }
 }
@@ -181,6 +179,16 @@ $border: #d8ccff;
   gap: 18px;
   margin-bottom: 28px;
   flex-wrap: wrap;
+
+  /* Stack and centre once the photo + meta no longer fit side by side */
+  @include below($bp-xs) {
+    flex-direction: column;
+    text-align: center;
+
+    .avatar-uploader__meta {
+      align-items: center;
+    }
+  }
 
   &__preview {
     position: relative;

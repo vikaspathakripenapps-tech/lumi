@@ -1,4 +1,46 @@
+/* ==========================================================================
+   DESIGN TOKENS
+   These were previously re-declared at the top of six different stylesheets.
+   Change a value here and it lands everywhere.
+   ========================================================================== */
+
+/* Brand */
 $primary: #7b4dff;
+$primary-dark: #6d4bff;
+$primary-light: #9756ff;
+$secondary: #9d74ff;
+$gradient: linear-gradient(to right, #6d4bff, #9756ff);
+
+/* Text */
 $dark: #2a285c;
 $text: #606785;
+$muted: #8a8fb0;
+$faint: #a5aac6;
+
+/* Surfaces */
 $border: #d8ccff;
+$border-soft: #eee9fd;
+$border-hair: #f3f0fd;
+$surface: #fff;
+$surface-tint: #faf8ff;
+$surface-alt: #f5f0ff;
+$page-bg: #f8f6ff;
+
+/* Status */
+$success: #16a34a;
+$success-bg: rgba(34, 197, 94, 0.12);
+$warning: #d97706;
+$warning-bg: rgba(245, 158, 11, 0.14);
+$danger: #ef4444;
+$danger-bg: rgba(239, 68, 68, 0.12);
+$info: #0891b2;
+$info-bg: rgba(6, 182, 212, 0.12);
+
+/* Elevation */
+$shadow-card: 0 10px 34px rgba(84, 62, 170, 0.05);
+$shadow-card-hover: 0 18px 44px rgba(84, 62, 170, 0.1);
+$shadow-brand: 0 12px 28px rgba(122, 92, 255, 0.32);
+
+/* Type */
+$font-body: 'Poppins', sans-serif;
+$font-display: 'Playfair Display', serif;

@@ -12,6 +12,7 @@ const ForgotPassword = lazy(() => import('@/pages/Auth/ForgotPassword/ForgotPass
 const Dashboard = lazy(() => import('@/pages/Dashboard/Dashboard'));
 const Profile = lazy(() => import('@/pages/Profile/Profile'));
 const Users = lazy(() => import('@/pages/Users/Users'));
+const Requests = lazy(() => import('@/pages/Requests/Requests'));
 const Transactions = lazy(() => import('@/pages/Transactions/Transactions'));
 const Notifications = lazy(() => import('@/pages/Notifications/Notifications'));
 const Cms = lazy(() => import('@/pages/Cms/Cms'));
@@ -33,6 +34,7 @@ const AppRoutes: React.FC = () => {
           <Route element={<DashboardLayout />}>
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/users" element={<Users />} />
+            <Route path="/requests" element={<Requests />} />
             <Route path="/transactions" element={<Transactions />} />
             <Route path="/bookings" element={<ComingSoon title="Booking Management" />} />
             <Route path="/cms" element={<Cms />} />
