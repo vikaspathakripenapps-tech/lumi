@@ -4,6 +4,110 @@
    SHARED MIXINS
    ========================================================================== */
 
+/**
+ * Typography for admin-authored documents. Shared by the read-only CMS
+ * preview (`.rich-content`) and Jodit's editing surface (`.jodit-wysiwyg`),
+ * so what you type is what you see when it is published.
+ */
+@mixin document-typography {
+  font-family: $font-body;
+  font-size: 14.5px;
+  line-height: 1.75;
+  color: #3d4265;
+  overflow-wrap: break-word;
+
+  h1 {
+    font-family: $font-display;
+    font-size: 26px;
+    font-weight: 700;
+    color: $dark;
+    margin: 20px 0 10px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  h2 {
+    font-family: $font-display;
+    font-size: 20px;
+    font-weight: 700;
+    color: $dark;
+    margin: 18px 0 8px;
+
+    &:first-child {
+      margin-top: 0;
+    }
+  }
+
+  h3 {
+    font-family: $font-display;
+    font-size: 17px;
+    font-weight: 700;
+    color: $dark;
+    margin: 16px 0 8px;
+  }
+
+  p {
+    margin: 0 0 12px;
+  }
+
+  ul,
+  ol {
+    margin: 0 0 12px;
+    padding-left: 24px;
+
+    li {
+      margin-bottom: 6px;
+    }
+  }
+
+  blockquote {
+    border-left: 3px solid $primary;
+    background: $surface-tint;
+    padding: 10px 16px;
+    border-radius: 0 12px 12px 0;
+    margin: 0 0 12px;
+    color: $text;
+    font-style: italic;
+  }
+
+  a {
+    color: $primary;
+    text-decoration: underline;
+  }
+
+  hr {
+    border: none;
+    border-top: 1px dashed $border;
+    margin: 18px 0;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 0 0 14px;
+
+    td,
+    th {
+      border: 1px solid $border-soft;
+      padding: 8px 10px;
+    }
+
+    th {
+      background: $surface-tint;
+      font-weight: 600;
+      color: $dark;
+    }
+  }
+
+  img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 10px;
+  }
+}
+
 /* Visually hide an element but keep it available to screen readers */
 @mixin visually-hidden {
   position: absolute;

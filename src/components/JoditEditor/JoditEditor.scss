@@ -1,0 +1,159 @@
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
+@import '@/styles/core/_mixins.scss';
+
+/* ==========================================================================
+   JODIT THEME
+   Jodit ships its own stylesheet (pulled in by jodit-react). These rules load
+   after it in the same chunk, so equal-specificity overrides win and the
+   editor picks up the panel's radius, palette and typography.
+   ========================================================================== */
+
+.jodit-shell {
+  .jodit-container:not(.jodit_inline) {
+    border: 1px solid $border;
+    border-radius: 14px;
+    background: $surface;
+    font-family: $font-body;
+    overflow: hidden;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+
+  .jodit-container:not(.jodit_inline).jodit_focused {
+    border-color: $primary;
+    box-shadow: 0 0 0 4px rgba(123, 77, 255, 0.1);
+  }
+
+  /* ---------- Toolbar ---------- */
+  .jodit-toolbar__box:not(:empty) {
+    background: $surface-tint;
+    border-bottom: 1px solid #f0eafe;
+    border-radius: 0;
+  }
+
+  .jodit-toolbar-button__button {
+    border-radius: 8px;
+    color: $text;
+
+    &:hover:not([disabled]) {
+      background: #f0e9ff;
+      color: $primary;
+    }
+  }
+
+  .jodit-toolbar-button__button[aria-pressed='true'],
+  .jodit-toolbar-button_active .jodit-toolbar-button__button {
+    background: rgba(123, 77, 255, 0.15);
+    color: $primary;
+  }
+
+  .jodit-toolbar-button__icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .jodit-toolbar__box .jodit-icon {
+    fill: currentColor;
+  }
+
+  /* ---------- Editing surface ---------- */
+  .jodit-workplace {
+    background: $surface;
+  }
+
+  .jodit-wysiwyg {
+    @include document-typography;
+
+    padding: 20px 22px;
+    min-height: 340px;
+
+    @include below($bp-md) {
+      padding: 16px;
+      min-height: 280px;
+    }
+  }
+
+  .jodit-placeholder {
+    padding: 20px 22px;
+    color: #9ca3af;
+    font-family: $font-body;
+    font-size: 14.5px;
+
+    @include below($bp-md) {
+      padding: 16px;
+    }
+  }
+
+  /* Source (HTML) view */
+  .jodit-source__mirror-fake,
+  .jodit-source textarea {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 13px;
+  }
+
+  /* ---------- Status bar (carries the "Powered by Jodit" credit) ---------- */
+  .jodit-status-bar {
+    background: $surface-tint;
+    border-top: 1px solid #f0eafe;
+    color: $muted;
+    font-family: $font-body;
+    font-size: 11.5px;
+  }
+
+  .jodit-status-bar .jodit-status-bar-link {
+    color: $primary;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    opacity: 0.85;
+    text-decoration: none;
+
+    &:hover {
+      opacity: 1;
+      text-decoration: underline;
+    }
+  }
+
+  /* ---------- Popups / dialogs ---------- */
+  .jodit-popup__content {
+    border-radius: 12px;
+  }
+
+  .jodit-ui-button_variant_primary {
+    background: $primary;
+  }
+
+  /* The editor must never push the page sideways on a phone */
+  .jodit-toolbar__box {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+/* Skeleton shown while the Jodit chunk is being fetched */
+.editor-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 340px;
+  border: 1px solid $border;
+  border-radius: 14px;
+  background: $surface-tint;
+  color: $muted;
+  font-size: 13.5px;
+
+  &__spinner {
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    border: 2.5px solid rgba(123, 77, 255, 0.18);
+    border-top-color: $primary;
+    animation: joditSpin 0.7s linear infinite;
+  }
+}
+
+@keyframes joditSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}

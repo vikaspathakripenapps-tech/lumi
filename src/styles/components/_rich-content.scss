@@ -1,0 +1,12 @@
+@import '../core/variables';
+@import '../core/mixins';
+
+/* ==========================================================================
+   RICH DOCUMENT PREVIEW
+   Read-only rendering of CMS content. Jodit's editing surface applies the
+   same mixin (see components/JoditEditor/JoditEditor.scss) so the editor and
+   the published page look identical.
+   ========================================================================== */
+.rich-content {
+  @include document-typography;
+}

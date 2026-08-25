@@ -1,11 +1,24 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { toast } from 'react-toastify';
 import { useSelector } from 'react-redux';
 import type { RootState } from '@/redux/store';
 import { FileText, Shield, StickyNote, PenLine, Save, Clock, X, Loader2 } from 'lucide-react';
-import RichTextEditor from '@/components/RichTextEditor/RichTextEditor';
 import { apiFetch, errorMessage, isLiveToken } from '@/config/api';
 import './Cms.scss';
+
+/**
+ * Jodit is a heavy dependency (~1MB with its stylesheet and plugins) and is
+ * only needed once the admin actually clicks "Edit Content", so it is split
+ * out of the CMS route chunk and fetched on demand.
+ */
+const JoditEditor = lazy(() => import('@/components/JoditEditor/JoditEditor'));
+
+const EditorFallback: React.FC = () => (
+  <div className="editor-loading" role="status" aria-live="polite">
+    <span className="editor-loading__spinner" aria-hidden="true" />
+    Loading editor…
+  </div>
+);
 
 /* ==========================================================================
    DEFAULT CONTENT — replace with the real "get CMS pages" API call
@@ -320,12 +333,14 @@ const Cms: React.FC = () => {
             </div>
 
             {editing ? (
-              <RichTextEditor
-                key={activeKey}
-                value={draft}
-                onChange={setDraft}
-                placeholder={`Start writing the ${title.toLowerCase()}…`}
-              />
+              <Suspense fallback={<EditorFallback />}>
+                <JoditEditor
+                  key={activeKey}
+                  value={draft}
+                  onChange={setDraft}
+                  placeholder={`Start writing the ${title.toLowerCase()}…`}
+                />
+              </Suspense>
             ) : (
               <div
                 className="rich-content cms-preview"
