@@ -15,17 +15,14 @@ import {
   Copy,
   Check,
   Send,
-  CheckCircle2,
   XCircle,
   Mail,
   Phone,
   Package as PackageIcon,
   Wallet,
   Receipt,
-  MessageSquare,
   ExternalLink,
   Inbox,
-  Plus,
 } from 'lucide-react';
 import Loader from '@/components/Loader/Loader';
 import Pagination from '@/components/Pagination/Pagination';
@@ -395,10 +392,10 @@ const Requests: React.FC = () => {
     });
   };
 
-  const createMeetLink = () => {
+  const generateMeetLink = () => {
     // meet.new instantly creates a fresh Google Meet room in a new tab
     window.open('https://meet.new', '_blank', 'noopener,noreferrer');
-    toast.info('Google Meet opened in a new tab — copy the link and paste it below.');
+    toast.info('Google Meet opened in a new tab — copy the link and paste it here.');
   };
 
   const copyMeetLink = async (link: string) => {
@@ -780,14 +777,6 @@ const Requests: React.FC = () => {
                 ))}
               </div>
 
-              {viewRequest.note && (
-                <div className="note-block">
-                  <span className="note-block__label">
-                    <MessageSquare size={13} aria-hidden="true" /> Note from the user
-                  </span>
-                  <p>{viewRequest.note}</p>
-                </div>
-              )}
             </div>
 
             {/* DECISION */}
@@ -868,33 +857,6 @@ const Requests: React.FC = () => {
 
               {showDecisionPanel && (
                 <>
-                  <div className="decision-toggle" role="radiogroup" aria-label="Decision">
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={decision === 'accept'}
-                      className={`decision-toggle__btn decision-toggle__btn--accept ${decision === 'accept' ? 'decision-toggle__btn--active' : ''}`}
-                      onClick={() => {
-                        setDecision('accept');
-                        setErrors({});
-                      }}
-                    >
-                      <CheckCircle2 size={16} aria-hidden="true" /> Accept &amp; Schedule
-                    </button>
-                    <button
-                      type="button"
-                      role="radio"
-                      aria-checked={decision === 'reject'}
-                      className={`decision-toggle__btn decision-toggle__btn--reject ${decision === 'reject' ? 'decision-toggle__btn--active' : ''}`}
-                      onClick={() => {
-                        setDecision('reject');
-                        setErrors({});
-                      }}
-                    >
-                      <XCircle size={16} aria-hidden="true" /> Reject Request
-                    </button>
-                  </div>
-
                   {/* ACCEPT FORM */}
                   {decision === 'accept' && (
                     <div className="req-form">
@@ -933,24 +895,23 @@ const Requests: React.FC = () => {
                         <label htmlFor="meet-link">
                           Google Meet Link <span aria-hidden="true">*</span>
                         </label>
-                        <div className="field__with-action">
-                          <input
-                            id="meet-link"
-                            type="url"
-                            placeholder="https://meet.google.com/abc-defg-hij"
-                            value={form.meetLink}
-                            onChange={(event) => setField('meetLink', event.target.value)}
-                            aria-invalid={Boolean(errors.meetLink)}
-                          />
-                          <button type="button" className="btn-soft" onClick={createMeetLink}>
-                            <Plus size={15} aria-hidden="true" /> Create Meet
-                          </button>
-                        </div>
+                        <input
+                          id="meet-link"
+                          type="url"
+                          placeholder="https://meet.google.com/abc-defg-hij"
+                          value={form.meetLink}
+                          onChange={(event) => setField('meetLink', event.target.value)}
+                          aria-invalid={Boolean(errors.meetLink)}
+                        />
+                        <button type="button" className="btn-soft" onClick={generateMeetLink}>
+                          <Video size={15} aria-hidden="true" /> Generate Meeting Link
+                        </button>
                         {errors.meetLink ? (
                           <span className="field__error">{errors.meetLink}</span>
                         ) : (
                           <span className="field__hint">
-                            Click <strong>Create Meet</strong> to open a new Google Meet, then paste the link here.
+                            Click <strong>Generate Meeting Link</strong> to open a new Google Meet, then copy the link
+                            from the address bar and paste it here.
                           </span>
                         )}
                       </div>
