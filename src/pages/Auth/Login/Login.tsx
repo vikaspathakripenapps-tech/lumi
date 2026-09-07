@@ -216,7 +216,6 @@ const Login: React.FC = () => {
                   )}
                 />
               </div>
-
               <div className="form-group">
                 <label>
                   Password
