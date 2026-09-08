@@ -1,0 +1,75 @@
+@import '@/styles/core/_variables.scss';
+@import '@/styles/core/_breakpoints.scss';
+
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  min-height: 60vh;
+  padding: 40px 20px;
+
+  &__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 76px;
+    height: 76px;
+    border-radius: 50%;
+    background: $surface-alt;
+    color: $primary;
+    margin-bottom: 4px;
+
+    svg {
+      width: 34px;
+      height: 34px;
+    }
+  }
+
+  &__code {
+    font-family: $font-display;
+    font-size: 46px;
+    font-weight: 700;
+    line-height: 1;
+    color: $primary;
+  }
+
+  h1 {
+    font-family: $font-display;
+    font-size: 24px;
+    font-weight: 700;
+    color: $dark;
+
+    @include below($bp-sm) {
+      font-size: 20px;
+    }
+  }
+
+  &__text {
+    font-size: 14px;
+    color: $muted;
+    max-width: 420px;
+  }
+
+  &__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    padding: 11px 22px;
+    border-radius: 12px;
+    background: $gradient;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    box-shadow: $shadow-brand;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: $shadow-card-hover;
+    }
+  }
+}

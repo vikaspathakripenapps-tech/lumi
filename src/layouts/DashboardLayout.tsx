@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import Sidebar from '@/components/Sidebar/Sidebar';
 import Navbar from '@/components/Navbar/Navbar';
+import Loader from '@/components/Loader/Loader';
 import { updateProfile } from '@/redux/auth/authSlice';
 import type { RootState } from '@/redux/store';
 import { apiFetch, isLiveToken } from '@/config/api';
@@ -45,7 +46,12 @@ const DashboardLayout: React.FC = () => {
       <div className="dashboard-main">
         <Navbar onMenuClick={() => setSidebarOpen(true)} />
         <main className="dashboard-content">
-          <Outlet />
+          {/* Scoped to the content area so the sidebar and navbar stay put
+              while a lazy route chunk loads, instead of the whole shell being
+              replaced by a full-screen spinner on every first navigation. */}
+          <Suspense fallback={<Loader fullscreen={false} />}>
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

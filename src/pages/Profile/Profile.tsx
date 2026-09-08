@@ -17,42 +17,7 @@ import { updateProfile } from '@/redux/auth/authSlice';
 import type { RootState } from '@/redux/store';
 import { getInitials } from '@/utils/helpers';
 import './Profile.scss';
-
-/* ==========================================================================
-   REUSABLE INPUT (same look & feel as the auth screens)
-   ========================================================================== */
-
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ReactNode;
-  error?: string;
-  onIconClick?: () => void;
-  rightIcon?: React.ReactNode;
-}
-
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ icon, error, rightIcon, onIconClick, className, ...props }, ref) => (
-    <div className="custom-input-wrapper">
-      {icon && <div className="input-icon-left">{icon}</div>}
-      <input
-        ref={ref}
-        className={`custom-input ${error ? 'custom-input--error' : ''} ${className || ''}`}
-        {...props}
-      />
-      {rightIcon && (
-        <button
-          type="button"
-          className="input-icon-right"
-          onClick={onIconClick}
-          aria-label="Toggle password visibility"
-        >
-          {rightIcon}
-        </button>
-      )}
-      {error && <span className="error-message">{error}</span>}
-    </div>
-  )
-);
-Input.displayName = 'Input';
+import Input from '@/components/Input/Input';
 
 /* ==========================================================================
    PASSWORD STRENGTH

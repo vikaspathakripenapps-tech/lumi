@@ -34,8 +34,8 @@ const releaseScroll = () => {
  *   ...
  *   <div className="user-modal" ref={dialogRef} role="dialog" aria-modal="true">
  */
-export const useModal = (open: boolean, onClose: () => void) => {
-  const dialogRef = useRef<HTMLDivElement>(null);
+export const useModal = <T extends HTMLElement = HTMLDivElement>(open: boolean, onClose: () => void) => {
+  const dialogRef = useRef<T>(null);
   // Keep the latest onClose without re-running the effect (and stealing focus)
   // every time the parent re-renders with a new closure.
   const onCloseRef = useRef(onClose);

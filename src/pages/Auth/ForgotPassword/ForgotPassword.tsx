@@ -18,54 +18,9 @@ import {
 } from 'lucide-react';
 import { apiFetch, errorMessage } from '@/config/api';
 import './ForgotPassword.scss';
-
-/* ==========================================================================
-   REUSABLE COMPONENTS (same look & feel as the Login screen)
-   ========================================================================== */
-
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ReactNode;
-  error?: string;
-  onIconClick?: () => void;
-  rightIcon?: React.ReactNode;
-}
-
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ icon, error, rightIcon, onIconClick, className, ...props }, ref) => (
-    <div className="custom-input-wrapper">
-      {icon && <div className="input-icon-left">{icon}</div>}
-      <input
-        ref={ref}
-        className={`custom-input ${error ? 'custom-input--error' : ''} ${className || ''}`}
-        {...props}
-      />
-      {rightIcon && (
-        <button
-          type="button"
-          className="input-icon-right"
-          onClick={onIconClick}
-          aria-label="Toggle password visibility"
-        >
-          {rightIcon}
-        </button>
-      )}
-      {error && <span className="error-message">{error}</span>}
-    </div>
-  )
-);
-Input.displayName = 'Input';
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
-  icon?: React.ReactNode;
-}
-
-const Button: React.FC<ButtonProps> = ({ children, variant = 'primary', icon, className, ...props }) => (
-  <button className={`custom-button custom-button--${variant} ${className || ''}`} {...props}>
-    {icon}
-    {children}
-  </button>
-);
+import Input from '@/components/Input/Input';
+import Button from '@/components/Button/Button';
+import { BRAND } from '@/constants/theme';
 
 /* ==========================================================================
    STEP INDICATOR
@@ -356,7 +311,7 @@ const ForgotPassword: React.FC = () => {
               Forgot Password?
               <Sparkles
                 size={32}
-                color="#7b4dff"
+                color={BRAND.primary}
                 style={{ display: 'inline', marginLeft: '8px', opacity: 0.8 }}
               />
             </h1>
@@ -452,7 +407,7 @@ const ForgotPassword: React.FC = () => {
                     type="button"
                     variant="secondary"
                     onClick={goToLogin}
-                    icon={<ShieldCheck size={18} color="#7b4dff" />}
+                    icon={<ShieldCheck size={18} color={BRAND.primary} />}
                   >
                     Back to Login
                   </Button>
@@ -624,7 +579,7 @@ const ForgotPassword: React.FC = () => {
             )}
 
             <div className="card-footer">
-              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color="#7b4dff" />
+              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color={BRAND.primary} />
             </div>
           </div>
         </div>

@@ -17,48 +17,7 @@ import {
 } from 'lucide-react';
 import { useModal } from '@/hooks/useModal';
 import './Notifications.scss';
-
-/* ==========================================================================
-   REUSABLE INPUTS (same look & feel as the rest of the panel)
-   ========================================================================== */
-
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ReactNode;
-  error?: string;
-}
-
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ icon, error, className, ...props }, ref) => (
-    <div className="custom-input-wrapper">
-      {icon && <div className="input-icon-left">{icon}</div>}
-      <input
-        ref={ref}
-        className={`custom-input ${error ? 'custom-input--error' : ''} ${className || ''}`}
-        {...props}
-      />
-      {error && <span className="error-message">{error}</span>}
-    </div>
-  )
-);
-Input.displayName = 'Input';
-
-interface TextareaProps extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
-  error?: string;
-}
-
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ error, className, ...props }, ref) => (
-    <div className="custom-input-wrapper">
-      <textarea
-        ref={ref}
-        className={`custom-textarea ${error ? 'custom-textarea--error' : ''} ${className || ''}`}
-        {...props}
-      />
-      {error && <span className="error-message">{error}</span>}
-    </div>
-  )
-);
-Textarea.displayName = 'Textarea';
+import { Input, Textarea } from '@/components/Input/Input';
 
 /* ==========================================================================
    TYPES + MOCK DATA — replace with the real "notifications" API calls

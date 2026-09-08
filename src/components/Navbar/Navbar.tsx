@@ -1,11 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { useDispatch, useSelector } from 'react-redux';
-import { toast } from 'react-toastify';
+import { useSelector } from 'react-redux';
 import { Menu, Bell, ChevronDown, UserCircle, LogOut } from 'lucide-react';
-import { logout } from '@/redux/auth/authSlice';
 import type { RootState } from '@/redux/store';
-import { apiFetch, isLiveToken } from '@/config/api';
+import { useLogout } from '@/hooks/useLogout';
 import { getInitials } from '@/utils/helpers';
 import './Navbar.scss';
 
@@ -29,9 +27,8 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
   const chipRef = useRef<HTMLDivElement>(null);
   const location = useLocation();
   const navigate = useNavigate();
-  const dispatch = useDispatch();
   const user = useSelector((state: RootState) => state.auth.user);
-  const token = useSelector((state: RootState) => state.auth.token);
+  const handleLogout = useLogout();
 
   const title = PAGE_TITLES[location.pathname] ?? 'Dashboard';
 
@@ -45,21 +42,6 @@ const Navbar: React.FC<NavbarProps> = ({ onMenuClick }) => {
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
   }, []);
-
-  const handleLogout = async () => {
-    if (isLiveToken(token)) {
-      try {
-        await apiFetch('/api/me/logout', { method: 'POST', token });
-      } catch (error) {
-        // The session is being dropped locally regardless — log and move on.
-        console.error('Logout API error:', error);
-      }
-    }
-
-    dispatch(logout());
-    toast.success('Logged out successfully');
-    navigate('/login', { replace: true });
-  };
 
   return (
     <nav className="navbar">

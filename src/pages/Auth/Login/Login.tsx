@@ -7,76 +7,10 @@ import { setCredentials } from '@/redux/auth/authSlice';
 import { Sparkles, Moon, Mail, Lock, Eye, EyeOff } from 'lucide-react';
 import { apiFetch, errorMessage } from '@/config/api';
 import './Login.scss';
-
-/* ==========================================================================
-   REUSABLE COMPONENTS
-   ========================================================================== */
-
-interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
-  icon?: React.ReactNode;
-  error?: string;
-  onIconClick?: () => void;
-  rightIcon?: React.ReactNode;
-}
-
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ icon, error, rightIcon, onIconClick, className, ...props }, ref) => {
-    return (
-      <div className="custom-input-wrapper">
-        {icon && <div className="input-icon-left">{icon}</div>}
-        <input
-          ref={ref}
-          className={`custom-input ${error ? 'custom-input--error' : ''} ${className || ''}`}
-          {...props}
-        />
-        {rightIcon && (
-          <button
-            type="button"
-            className="input-icon-right"
-            onClick={onIconClick}
-            aria-label="Toggle input"
-          >
-            {rightIcon}
-          </button>
-        )}
-        {error && <span className="error-message">{error}</span>}
-      </div>
-    );
-  }
-);
-Input.displayName = 'Input';
-
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary';
-  icon?: React.ReactNode;
-}
-
-const Button: React.FC<ButtonProps> = ({
-  children,
-  variant = 'primary',
-  icon,
-  className,
-  ...props
-}) => {
-  return (
-    <button
-      className={`custom-button custom-button--${variant} ${className || ''}`}
-      {...props}
-    >
-      {icon}
-      {children}
-    </button>
-  );
-};
-
-interface CardProps {
-  children: React.ReactNode;
-  className?: string;
-}
-
-const Card: React.FC<CardProps> = ({ children, className }) => {
-  return <div className={`login-card ${className || ''}`}>{children}</div>;
-};
+import Input from '@/components/Input/Input';
+import Button from '@/components/Button/Button';
+import Card from '@/components/Card/Card';
+import { BRAND } from '@/constants/theme';
 
 /* ==========================================================================
    MAIN LOGIN COMPONENT
@@ -140,7 +74,7 @@ const Login: React.FC = () => {
             </div>
 
             <h1 className="welcome-heading">
-              Welcome Back <Sparkles size={32} color="#7b4dff" style={{ display: 'inline', marginLeft: '8px', opacity: 0.8 }} />
+              Welcome Back <Sparkles size={32} color={BRAND.primary} style={{ display: 'inline', marginLeft: '8px', opacity: 0.8 }} />
             </h1>
             <p className="welcome-description">
               Sign in to access your astrology platform<br />
@@ -269,7 +203,7 @@ const Login: React.FC = () => {
             </form>
 
             <div className="card-footer">
-              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color="#7b4dff" />
+              &copy; 2025 Lumanerix. All rights reserved. <Sparkles size={12} color={BRAND.primary} />
             </div>
           </Card>
         </div>

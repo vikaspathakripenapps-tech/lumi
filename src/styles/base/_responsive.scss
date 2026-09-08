@@ -1,3 +1,4 @@
+@import '../core/variables';
 @import '../core/breakpoints';
 
 /* ==========================================================================
@@ -6,11 +7,16 @@
    ========================================================================== */
 
 /* Nothing may push the page sideways. Individual wide elements (tables,
-   code, diagrams) scroll inside their own container instead. */
+   code, diagrams) scroll inside their own container instead.
+
+   `clip`, not `hidden`: `overflow-x: hidden` forces the computed `overflow-y`
+   to `auto`, which turns <body> into a scroll container and silently breaks
+   `position: sticky` descendants — the navbar included. `clip` crops the same
+   overflow without creating that scroll container. */
 html,
 body {
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Media never overflows its column */
@@ -56,7 +62,7 @@ button {
 
 /* Visible keyboard focus everywhere. Mouse users never see it. */
 :focus-visible {
-  outline: 2px solid #7b4dff;
+  outline: 2px solid $primary;
   outline-offset: 2px;
   border-radius: 6px;
 }

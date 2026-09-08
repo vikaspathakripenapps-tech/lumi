@@ -1,7 +1,5 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
-import { toast } from 'react-toastify';
+import { NavLink } from 'react-router-dom';
 import {
   Sparkles,
   LayoutDashboard,
@@ -14,7 +12,8 @@ import {
   LogOut,
   X,
 } from 'lucide-react';
-import { logout } from '@/redux/auth/authSlice';
+import { useModal } from '@/hooks/useModal';
+import { useLogout } from '@/hooks/useLogout';
 import './Sidebar.scss';
 
 interface SidebarProps {
@@ -33,38 +32,24 @@ const NAV_ITEMS = [
 ];
 
 const Sidebar: React.FC<SidebarProps> = ({ open, onClose }) => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+  const handleLogout = useLogout();
 
-  // Escape closes the mobile drawer, and the page behind it must not scroll
-  // while it is open.
-  React.useEffect(() => {
-    if (!open) return;
-
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
-    };
-
-    document.addEventListener('keydown', onKey);
-    document.body.classList.add('no-scroll');
-
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.classList.remove('no-scroll');
-    };
-  }, [open, onClose]);
-
-  const handleLogout = () => {
-    dispatch(logout());
-    toast.success('Logged out successfully');
-    navigate('/login', { replace: true });
-  };
+  // Below $bp-lg this aside is a modal drawer, so it needs what every other
+  // dialog gets: Escape to close, focus moved inside and kept there, focus
+  // returned on close, and the *shared* reference-counted scroll lock. It
+  // previously toggled `body.no-scroll` directly, which unlocked the page
+  // behind any modal that happened to be open at the same time.
+  const drawerRef = useModal<HTMLElement>(open, onClose);
 
   return (
     <>
       {open && <div className="sidebar-overlay" onClick={onClose} aria-hidden="true" />}
 
-      <aside className={`sidebar ${open ? 'sidebar--open' : ''}`}>
+      <aside
+        ref={drawerRef}
+        className={`sidebar ${open ? 'sidebar--open' : ''}`}
+        {...(open ? { role: 'dialog', 'aria-modal': true, 'aria-label': 'Main menu' } : {})}
+      >
         <div className="sidebar__header">
           <div className="sidebar__logo">
             <Sparkles className="sidebar__logo-icon" aria-hidden="true" />

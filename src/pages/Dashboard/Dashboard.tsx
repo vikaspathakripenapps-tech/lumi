@@ -29,6 +29,7 @@ import { Line } from 'react-chartjs-2';
 import type { RootState } from '@/redux/store';
 import { compactINR, formatINR, getInitials } from '@/utils/helpers';
 import './Dashboard.scss';
+import { BRAND } from '@/constants/theme';
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Filler, Tooltip, Legend);
 
@@ -178,7 +179,7 @@ const Dashboard: React.FC = () => {
         {
           label: 'Revenue',
           data: values,
-          borderColor: '#7b4dff',
+          borderColor: BRAND.primary,
           borderWidth: 3,
           tension: 0.45,
           fill: true,
@@ -193,7 +194,7 @@ const Dashboard: React.FC = () => {
           pointRadius: 0,
           pointHoverRadius: 6,
           pointHoverBackgroundColor: '#fff',
-          pointHoverBorderColor: '#7b4dff',
+          pointHoverBorderColor: BRAND.primary,
           pointHoverBorderWidth: 3,
         },
       ],
@@ -215,7 +216,7 @@ const Dashboard: React.FC = () => {
       <div className="dash-header">
         <h1>
           {getGreeting()}, {firstName}
-          <Sparkles size={26} color="#7b4dff" style={{ opacity: 0.8 }} aria-hidden="true" />
+          <Sparkles size={26} color={BRAND.primary} style={{ opacity: 0.8 }} aria-hidden="true" />
         </h1>
         <p>{today} — here&apos;s your universe at a glance.</p>
       </div>
