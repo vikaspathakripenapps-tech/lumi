@@ -5,8 +5,18 @@
    VITE_API_BASE_URL in .env) and every call goes through `apiFetch`.
    ========================================================================== */
 
-export const API_BASE_URL: string =
-  import.meta.env.VITE_API_BASE_URL || 'https://05f9-111-93-46-102.ngrok-free.app';
+/**
+ * Accepts either the bare origin (`https://xxx.ngrok-free.app`) or the full API
+ * root (`https://xxx.ngrok-free.app/api/`). Every `apiFetch` path below already
+ * starts with `/api`, so a trailing slash or `/api` segment is trimmed off here
+ * rather than silently producing `/api/api/...`.
+ */
+const normaliseBaseUrl = (url: string): string =>
+  url.trim().replace(/\/+$/, '').replace(/\/api$/i, '');
+
+export const API_BASE_URL: string = normaliseBaseUrl(
+  import.meta.env.VITE_API_BASE_URL || 'https://80af-111-93-46-102.ngrok-free.app',
+);
 
 /**
  * Placeholder tokens used to browse the panel without a backend. When one of
